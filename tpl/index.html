@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin DCA calculator</title>
+<meta name="claude:search" content="Free Bitcoin, Ethereum and Solana DCA calculator in six languages: English, Italian, German, Chinese, French and Spanish. Choose an amount, how often to buy and a start date; it replays the plan on real daily prices and compares it with a lump-sum buy, with a chart, max drawdown and number of buys. Dark plum finance-dashboard look. Also called dollar cost averaging calculator or crypto savings plan backtest.">
+<meta name="description" content="Free Bitcoin DCA calculator: see what buying BTC, ETH or SOL every day, week or month would be worth today, on real historical prices, versus a lump sum. In English, Italiano, Deutsch, 中文, Français, Español.">
+<link rel="stylesheet" href="../assets/fonts.css">
+<!--HEADEXTRA-->
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--bg2:#24162b;--ink:#fff;--mute:#c7b8d3;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3d2b47;--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 .4em}
+.w{max-width:1240px;margin:auto;padding:0 18px}
+a{color:var(--rose)}
+pre,.scroll{overflow-x:auto}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header .w{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-block:14px;border-bottom:1px solid var(--line)}
+.logo{font:600 19px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none}
+.logo b{color:var(--rose);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:4px 16px}
+.tools a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0;min-height:40px;display:inline-flex;align-items:center}
+.tools a[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px var(--rose)}
+.langs{display:flex;flex-wrap:wrap;gap:4px}
+.langs a{padding:8px 10px;min-height:40px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;display:inline-flex;align-items:center}
+.langs a[aria-current=true]{background:var(--rose);color:var(--bg)}
+</style>
+<header><div class="w">
+  <a class="logo" href="index.html">Stack<b>Calc</b></a>
+  <nav class="tools" id="tools"><a href="index.html" aria-current="page" data-t="tDca">DCA calculator</a><a href="position-size.html" data-t="tPos">Position size</a><a href="pnl.html" data-t="tPnl">Profit / loss</a></nav>
+  <nav class="langs" id="langs" aria-label="Language"></nav>
+</div></header>
+
+<style>
+.hero{padding-block:30px 8px}
+.hero h1{font-size:clamp(32px,5.2vw,52px);max-width:24ch}
+.hero h1 b{color:var(--rose);font-weight:600}
+.hero p{color:var(--mute);margin:0;max-width:70ch}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;padding-block:22px 30px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.form{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;align-content:start}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:600}
+input,select{width:100%;min-height:44px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;min-height:44px;cursor:pointer;font-size:13px;padding:0 4px;line-height:1.15;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--rose);color:var(--bg)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{border:1px solid var(--line);background:none;border-radius:20px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13px;color:var(--mute)}
+.res{display:grid;gap:16px;align-content:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{border-left:3px solid var(--dusk);padding:4px 0 4px 12px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{font:600 clamp(20px,2.4vw,26px)/1.15 "Inter Tight",sans-serif}
+.kpi.hi{border-color:var(--rose)}.kpi.hi b{color:var(--rose)}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+#chart{width:100%;height:clamp(260px,42vh,420px);display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.vs{display:grid;gap:8px}
+.vs div{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.vs i{display:block;height:16px;border-radius:3px}
+.note{font-size:13px;color:var(--mute)}
+.ad{border:1px dashed var(--line);border-radius:8px;padding:16px;text-align:center;color:var(--mute);font-size:13px}
+.tip{position:absolute;pointer-events:none;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;display:none;white-space:nowrap}
+</style>
+<main>
+<section class="w hero">
+  <h1 id="h1">If you had bought Bitcoin every week…</h1>
+  <p data-t="sub">Pick a coin, an amount and how often to buy. The calculator replays your plan on real daily closing prices and compares it with investing everything on day one.</p>
+</section>
+
+<section class="w main">
+  <form class="form" id="f" onsubmit="return false">
+    <div><label data-t="coin">Coin</label><div class="seg" id="coin"><button type="button" data-v="BTC">BTC</button><button type="button" data-v="ETH">ETH</button><button type="button" data-v="SOL">SOL</button></div></div>
+    <div class="two">
+      <div><label for="amt" data-t="amt">Amount per buy</label><input id="amt" type="number" min="1" step="any" inputmode="decimal" value="100"></div>
+      <div><label for="cur" data-t="cur">Currency</label><select id="cur"><option value="usd">USD $</option><option value="eur">EUR €</option></select></div>
+    </div>
+    <div><label data-t="freq">How often</label><div class="seg" id="freq"><button type="button" data-v="d" data-t="daily">Daily</button><button type="button" data-v="w" data-t="weekly">Weekly</button><button type="button" data-v="m" data-t="monthly">Monthly</button></div></div>
+    <div class="two">
+      <div><label for="start" data-t="start">Start</label><input id="start" type="date"></div>
+      <div><label for="end" data-t="end">End</label><input id="end" type="date"></div>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div><label for="fee" data-t="fee">Fee per buy (%)</label><input id="fee" type="number" min="0" max="10" step="0.01" value="0.2"></div>
+    <p class="note" id="range"></p>
+  </form>
+
+  <div class="res" aria-live="polite">
+    <div class="kpis" id="kpis"></div>
+    <div style="position:relative">
+      <svg id="chart" role="img" aria-label="Chart"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="vs" id="vs"></div>
+    <p class="note" data-t="disc">Past performance does not predict future results. Prices are daily closes in USD (EUR converted at the daily EUR/USD rate). Not financial advice.</p>
+    <div class="ad" data-t="ad">Advertisement</div>
+  </div>
+</section>
+</main>
+
+<style>
+.band{background:var(--bg2);border-block:1px solid var(--line);padding:40px 0}
+.band h2,.faq h2{font-size:clamp(28px,4vw,40px)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.cols p{color:var(--mute);margin:0}
+.cols h3{font:600 19px "Inter Tight",sans-serif;margin:0 0 6px;color:var(--rose)}
+.faq{padding:40px 18px 50px;max-width:900px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:600;font-size:17px;cursor:pointer}
+details p{color:var(--mute);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:14px}
+.fw{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}.legal{display:flex;gap:18px}.legal a{color:var(--mute)}
+</style>
+<section class="band"><div class="w">
+  <h2 data-t="whatH">What is dollar cost averaging?</h2>
+  <div class="cols" id="cols"></div>
+</div></section>
+<section class="w faq">
+  <h2 data-t="faqH">Frequently asked questions</h2>
+  <div id="faq"></div>
+</section>
+<footer><div class="w fw"><span data-t="foot">© 2026 StackCalc — free educational tool. Not financial advice.</span><nav class="legal"><a href="__LEGAL__privacy.html">Privacy</a><a href="__LEGAL__cookie.html">Cookie</a><a href="__LEGAL__contact.html" data-t="contact">Contact</a></nav></div></footer>
+
+<script>
+{
+const T={
+en:{n:'English',loc:'en-US',contact:'Contact',tDca:'DCA calculator',tPos:'Position size',tPnl:'Profit / loss',
+ h1:'{amt} {freq} in {coin} since {start} would be worth <b>{val}</b> today',
+ every:{d:'every day',w:'every week',m:'every month'},
+ sub:'Pick a coin, an amount and how often to buy. The calculator replays your plan on real daily closing prices and compares it with investing everything on day one.',
+ coin:'Coin',amt:'Amount per buy',cur:'Currency',freq:'How often',daily:'Daily',weekly:'Weekly',monthly:'Monthly',start:'Start',end:'End',fee:'Fee per buy (%)',
+ pre:['1 year','3 years','5 years','Since 2018'],range:'Price data from {a} to {b}.',
+ inv:'Total invested',val:'Value today',pnl:'Profit / loss',coins:'{coin} accumulated',avg:'Average buy price',buys:'Number of buys',mdd:'Max drawdown',mddn:'from the plan\'s peak value',
+ lv:'DCA value',li:'Invested',ll:'Lump sum value',vsH:'DCA vs lump sum',dca:'DCA',lump:'Lump sum',
+ disc:'Past performance does not predict future results. Prices are daily closes in USD (EUR converted at the daily EUR/USD rate). Not financial advice.',ad:'Advertisement',
+ whatH:'What is dollar cost averaging?',
+ cols:[['A fixed amount, on a schedule','You buy the same amount at regular intervals, whatever the price. Fewer coins when it is expensive, more when it is cheap.'],['No market timing','DCA removes the need to guess the bottom. It is a discipline, not a prediction.'],['Lump sum often wins, with bigger drops','In a rising market investing everything at once usually ends higher, but the path can include much deeper falls. Compare both above.']],
+ faqH:'Frequently asked questions',
+ faq:[['Is the calculator using real prices?','Yes: daily closing prices of BTC, ETH and SOL in US dollars. Euro values use the EUR/USD rate of each day.'],['What does max drawdown mean?','The largest fall of your plan\'s value from its previous high, in percent. It shows how deep the worst moment would have felt.'],['Which frequency is best?','Over long periods daily, weekly and monthly give very similar results. Weekly is a common compromise between smoothing and fees.'],['Are fees included?','Yes: the fee you enter is deducted from every buy. Exchange spreads and withdrawal fees are not included.']],
+ foot:'© 2026 StackCalc — free educational tool. Not financial advice.'},
+it:{n:'Italiano',loc:'it-IT',contact:'Contatti',tDca:'Calcolatore DCA',tPos:'Dimensione posizione',tPnl:'Profitto / perdita',
+ h1:'{amt} {freq} in {coin} dal {start} oggi varrebbero <b>{val}</b>',
+ every:{d:'ogni giorno',w:'ogni settimana',m:'ogni mese'},
+ sub:'Scegli la moneta, l\'importo e ogni quanto comprare. Il calcolatore ripete il piano sui prezzi di chiusura giornalieri reali e lo confronta con l\'investire tutto il primo giorno.',
+ coin:'Moneta',amt:'Importo per acquisto',cur:'Valuta',freq:'Frequenza',daily:'Giornaliero',weekly:'Settimanale',monthly:'Mensile',start:'Inizio',end:'Fine',fee:'Commissione per acquisto (%)',
+ pre:['1 anno','3 anni','5 anni','Dal 2018'],range:'Prezzi dal {a} al {b}.',
+ inv:'Totale investito',val:'Valore oggi',pnl:'Guadagno / perdita',coins:'{coin} accumulati',avg:'Prezzo medio di acquisto',buys:'Numero di acquisti',mdd:'Drawdown massimo',mddn:'dal massimo valore del piano',
+ lv:'Valore DCA',li:'Investito',ll:'Valore in unica soluzione',vsH:'DCA contro unica soluzione',dca:'DCA',lump:'Unica soluzione',
+ disc:'I risultati passati non garantiscono quelli futuri. Prezzi di chiusura giornalieri in USD (euro convertiti al cambio EUR/USD del giorno). Non è consulenza finanziaria.',ad:'Pubblicità',
+ whatH:'Cos\'è il DCA (piano di accumulo)?',
+ cols:[['Importo fisso, a scadenza fissa','Compri sempre la stessa cifra a intervalli regolari, qualunque sia il prezzo: meno monete quando è caro, di più quando è basso.'],['Niente market timing','Con il DCA non devi indovinare il minimo. È una disciplina, non una previsione.'],['L\'unica soluzione spesso rende di più, con cali più forti','In un mercato che sale investire tutto subito di solito finisce più in alto, ma il percorso può avere cali molto più profondi. Confrontali qui sopra.']],
+ faqH:'Domande frequenti',
+ faq:[['Il calcolatore usa prezzi reali?','Sì: prezzi di chiusura giornalieri di BTC, ETH e SOL in dollari. I valori in euro usano il cambio EUR/USD di ogni giorno.'],['Cosa significa drawdown massimo?','Il calo più grande del valore del piano rispetto al suo massimo precedente, in percentuale. Mostra quanto sarebbe stato pesante il momento peggiore.'],['Quale frequenza è migliore?','Su periodi lunghi giornaliero, settimanale e mensile danno risultati molto simili. Il settimanale è un compromesso comune tra regolarità e commissioni.'],['Le commissioni sono incluse?','Sì: la commissione che inserisci viene tolta da ogni acquisto. Spread dell\'exchange e costi di prelievo non sono inclusi.']],
+ foot:'© 2026 StackCalc — strumento educativo gratuito. Non è consulenza finanziaria.'},
+de:{n:'Deutsch',loc:'de-DE',contact:'Kontakt',tDca:'Sparplan-Rechner',tPos:'Positionsgröße',tPnl:'Gewinn / Verlust',
+ h1:'{amt} {freq} in {coin} seit {start} wären heute <b>{val}</b> wert',
+ every:{d:'täglich',w:'wöchentlich',m:'monatlich'},
+ sub:'Wähle Coin, Betrag und Intervall. Der Rechner spielt deinen Sparplan mit echten täglichen Schlusskursen durch und vergleicht ihn mit einer Einmalanlage am ersten Tag.',
+ coin:'Coin',amt:'Betrag pro Kauf',cur:'Währung',freq:'Intervall',daily:'Täglich',weekly:'Wöchentlich',monthly:'Monatlich',start:'Start',end:'Ende',fee:'Gebühr pro Kauf (%)',
+ pre:['1 Jahr','3 Jahre','5 Jahre','Seit 2018'],range:'Kursdaten vom {a} bis {b}.',
+ inv:'Gesamt investiert',val:'Wert heute',pnl:'Gewinn / Verlust',coins:'{coin} angesammelt',avg:'Durchschnittlicher Kaufpreis',buys:'Anzahl Käufe',mdd:'Maximaler Drawdown',mddn:'vom Höchstwert des Plans',
+ lv:'Sparplan-Wert',li:'Investiert',ll:'Wert Einmalanlage',vsH:'Sparplan vs. Einmalanlage',dca:'Sparplan',lump:'Einmalanlage',
+ disc:'Vergangene Wertentwicklung ist kein Indikator für die Zukunft. Tägliche Schlusskurse in USD (EUR zum jeweiligen Tageskurs umgerechnet). Keine Anlageberatung.',ad:'Anzeige',
+ whatH:'Was ist der Cost-Average-Effekt (Sparplan)?',
+ cols:[['Fester Betrag, fester Rhythmus','Du kaufst regelmäßig für denselben Betrag, egal wie der Kurs steht: weniger Coins wenn es teuer ist, mehr wenn es günstig ist.'],['Kein Market-Timing','Mit einem Sparplan musst du den Tiefpunkt nicht erraten. Es ist Disziplin, keine Prognose.'],['Einmalanlage gewinnt oft, mit tieferen Einbrüchen','In steigenden Märkten endet eine Einmalanlage meist höher, aber der Weg kann viel tiefere Rückgänge enthalten. Vergleiche beides oben.']],
+ faqH:'Häufige Fragen',
+ faq:[['Nutzt der Rechner echte Kurse?','Ja: tägliche Schlusskurse von BTC, ETH und SOL in US-Dollar. Euro-Werte nutzen den EUR/USD-Kurs des jeweiligen Tages.'],['Was bedeutet maximaler Drawdown?','Der größte Rückgang des Planwerts vom vorherigen Höchststand, in Prozent. Er zeigt, wie hart der schlimmste Moment gewesen wäre.'],['Welches Intervall ist am besten?','Über lange Zeiträume liefern täglich, wöchentlich und monatlich sehr ähnliche Ergebnisse. Wöchentlich ist ein häufiger Kompromiss zwischen Glättung und Gebühren.'],['Sind Gebühren enthalten?','Ja: die eingegebene Gebühr wird von jedem Kauf abgezogen. Spreads und Auszahlungsgebühren sind nicht enthalten.']],
+ foot:'© 2026 StackCalc — kostenloses Lernwerkzeug. Keine Anlageberatung.'},
+zh:{n:'中文',loc:'zh-CN',contact:'联系',tDca:'定投计算器',tPos:'仓位计算器',tPnl:'盈亏计算器',
+ h1:'自 {start} 起{freq}定投 {amt} {coin}，今天价值 <b>{val}</b>',
+ every:{d:'每天',w:'每周',m:'每月'},
+ sub:'选择币种、金额和买入频率。计算器用真实的每日收盘价回放你的定投计划，并与第一天一次性投入进行比较。',
+ coin:'币种',amt:'每次买入金额',cur:'货币',freq:'频率',daily:'每天',weekly:'每周',monthly:'每月',start:'开始',end:'结束',fee:'每次手续费 (%)',
+ pre:['1 年','3 年','5 年','2018 年起'],range:'价格数据：{a} 至 {b}。',
+ inv:'总投入',val:'今日价值',pnl:'盈亏',coins:'累计 {coin}',avg:'平均买入价',buys:'买入次数',mdd:'最大回撤',mddn:'相对计划最高价值',
+ lv:'定投价值',li:'已投入',ll:'一次性投入价值',vsH:'定投 vs 一次性投入',dca:'定投',lump:'一次性',
+ disc:'过往表现不代表未来结果。价格为美元每日收盘价（欧元按当日 EUR/USD 汇率换算）。不构成投资建议。',ad:'广告',
+ whatH:'什么是定投（平均成本法）？',
+ cols:[['固定金额，固定周期','无论价格高低，按固定间隔买入相同金额：贵时买得少，便宜时买得多。'],['无需择时','定投不需要猜测底部。它是一种纪律，而不是预测。'],['一次性投入常常更高，但回撤更深','在上涨市场中一次性投入通常最终更高，但过程中可能经历更深的下跌。可在上方比较两者。']],
+ faqH:'常见问题',
+ faq:[['计算器使用真实价格吗？','是的：BTC、ETH 和 SOL 的美元每日收盘价。欧元数值使用每日的 EUR/USD 汇率。'],['最大回撤是什么意思？','计划价值从此前高点下跌的最大百分比，显示最糟糕时刻的感受有多深。'],['哪种频率最好？','长期来看，每天、每周和每月的结果非常接近。每周是平滑与手续费之间常见的折中。'],['包含手续费吗？','是的：输入的手续费会从每次买入中扣除。不包括交易所价差和提现费用。']],
+ foot:'© 2026 StackCalc — 免费教育工具。不构成投资建议。'},
+fr:{n:'Français',loc:'fr-FR',contact:'Contact',tDca:'Calculateur DCA',tPos:'Taille de position',tPnl:'Gain / perte',
+ h1:'{amt} {freq} en {coin} depuis le {start} vaudraient aujourd\'hui <b>{val}</b>',
+ every:{d:'chaque jour',w:'chaque semaine',m:'chaque mois'},
+ sub:'Choisissez la crypto, le montant et la fréquence d\'achat. Le calculateur rejoue votre plan sur les vrais cours de clôture quotidiens et le compare à un investissement unique le premier jour.',
+ coin:'Crypto',amt:'Montant par achat',cur:'Devise',freq:'Fréquence',daily:'Quotidien',weekly:'Hebdomadaire',monthly:'Mensuel',start:'Début',end:'Fin',fee:'Frais par achat (%)',
+ pre:['1 an','3 ans','5 ans','Depuis 2018'],range:'Cours du {a} au {b}.',
+ inv:'Total investi',val:'Valeur aujourd\'hui',pnl:'Gain / perte',coins:'{coin} accumulés',avg:'Prix d\'achat moyen',buys:'Nombre d\'achats',mdd:'Drawdown maximal',mddn:'depuis le plus haut du plan',
+ lv:'Valeur DCA',li:'Investi',ll:'Valeur investissement unique',vsH:'DCA contre investissement unique',dca:'DCA',lump:'Unique',
+ disc:'Les performances passées ne préjugent pas des performances futures. Cours de clôture quotidiens en USD (euros convertis au taux EUR/USD du jour). Pas un conseil financier.',ad:'Publicité',
+ whatH:'Qu\'est-ce que le DCA (investissement programmé) ?',
+ cols:[['Montant fixe, rythme fixe','Vous achetez le même montant à intervalles réguliers, quel que soit le prix : moins de jetons quand c\'est cher, plus quand c\'est bas.'],['Pas de market timing','Le DCA évite de deviner le point bas. C\'est une discipline, pas une prévision.'],['L\'investissement unique gagne souvent, avec des chutes plus fortes','Dans un marché haussier, tout investir d\'un coup finit souvent plus haut, mais le parcours peut comporter des baisses bien plus profondes. Comparez les deux ci-dessus.']],
+ faqH:'Questions fréquentes',
+ faq:[['Le calculateur utilise-t-il des prix réels ?','Oui : cours de clôture quotidiens de BTC, ETH et SOL en dollars. Les valeurs en euros utilisent le taux EUR/USD de chaque jour.'],['Que signifie le drawdown maximal ?','La plus forte baisse de la valeur du plan depuis son plus haut précédent, en pourcentage. Il montre la dureté du pire moment.'],['Quelle fréquence est la meilleure ?','Sur de longues périodes, quotidien, hebdomadaire et mensuel donnent des résultats très proches. L\'hebdomadaire est un compromis courant entre lissage et frais.'],['Les frais sont-ils inclus ?','Oui : les frais saisis sont déduits de chaque achat. Les spreads et frais de retrait ne sont pas inclus.']],
+ foot:'© 2026 StackCalc — outil pédagogique gratuit. Pas un conseil financier.'},
+es:{n:'Español',loc:'es-ES',contact:'Contacto',tDca:'Calculadora DCA',tPos:'Tamaño de posición',tPnl:'Ganancia / pérdida',
+ h1:'{amt} {freq} en {coin} desde el {start} hoy valdrían <b>{val}</b>',
+ every:{d:'cada día',w:'cada semana',m:'cada mes'},
+ sub:'Elige la moneda, el importe y cada cuánto comprar. La calculadora repite tu plan con precios de cierre diarios reales y lo compara con invertir todo el primer día.',
+ coin:'Moneda',amt:'Importe por compra',cur:'Divisa',freq:'Frecuencia',daily:'Diario',weekly:'Semanal',monthly:'Mensual',start:'Inicio',end:'Fin',fee:'Comisión por compra (%)',
+ pre:['1 año','3 años','5 años','Desde 2018'],range:'Precios del {a} al {b}.',
+ inv:'Total invertido',val:'Valor hoy',pnl:'Ganancia / pérdida',coins:'{coin} acumulados',avg:'Precio medio de compra',buys:'Número de compras',mdd:'Drawdown máximo',mddn:'desde el máximo del plan',
+ lv:'Valor DCA',li:'Invertido',ll:'Valor inversión única',vsH:'DCA frente a inversión única',dca:'DCA',lump:'Única',
+ disc:'Las rentabilidades pasadas no garantizan las futuras. Precios de cierre diarios en USD (euros convertidos al cambio EUR/USD del día). No es asesoramiento financiero.',ad:'Publicidad',
+ whatH:'¿Qué es el DCA (promedio del coste)?',
+ cols:[['Importe fijo, ritmo fijo','Compras la misma cantidad a intervalos regulares, sea cual sea el precio: menos monedas cuando está caro, más cuando está barato.'],['Sin market timing','Con el DCA no hace falta adivinar el mínimo. Es disciplina, no predicción.'],['La inversión única suele ganar, con caídas mayores','En un mercado alcista invertir todo de golpe suele terminar más alto, pero el camino puede tener caídas mucho más profundas. Compara ambos arriba.']],
+ faqH:'Preguntas frecuentes',
+ faq:[['¿La calculadora usa precios reales?','Sí: precios de cierre diarios de BTC, ETH y SOL en dólares. Los valores en euros usan el cambio EUR/USD de cada día.'],['¿Qué significa drawdown máximo?','La mayor caída del valor del plan desde su máximo anterior, en porcentaje. Muestra lo duro que habría sido el peor momento.'],['¿Qué frecuencia es mejor?','En periodos largos diario, semanal y mensual dan resultados muy parecidos. El semanal es un término medio habitual entre suavizado y comisiones.'],['¿Se incluyen las comisiones?','Sí: la comisión que introduces se descuenta de cada compra. No se incluyen spreads ni comisiones de retiro.']],
+ foot:'© 2026 StackCalc — herramienta educativa gratuita. No es asesoramiento financiero.'}
+};
+const $=id=>document.getElementById(id);
+const S={coin:'BTC',freq:'w',lang:'en'};
+let P=null;
+const DAY=864e5;
+const toD=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)};
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const L=()=>T[S.lang];
+const cur=()=>$('cur').value;
+const money=(v,d)=>new Intl.NumberFormat(L().loc,{style:'currency',currency:cur().toUpperCase(),minimumFractionDigits:d??(Math.abs(v)<100?2:0),maximumFractionDigits:d??(Math.abs(v)<100?2:0)}).format(v);
+const num=(v,d)=>new Intl.NumberFormat(L().loc,{maximumFractionDigits:d}).format(v);
+const pct=v=>(v>=0?'+':'')+num(v,1)+' %';
+const fdate=t=>new Intl.DateTimeFormat(L().loc,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(t);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+let R=null;
+
+function series(){const p=P[S.coin];return{t0:toD(p.start),px:p[cur()]}}
+function bounds(){const{t0,px}=series();return[t0,t0+(px.length-1)*DAY]}
+function clampDates(){
+  const[a,b]=bounds();
+  for(const id of['start','end']){$(id).min=iso(a);$(id).max=iso(b)}
+  let s=$('start').value?toD($('start').value):a, e=$('end').value?toD($('end').value):b;
+  s=Math.min(Math.max(s,a),b);e=Math.min(Math.max(e,s),b);
+  $('start').value=iso(s);$('end').value=iso(e);
+  $('range').textContent=fill(L().range,{a:fdate(a),b:fdate(b)});
+}
+function calc(){
+  if(!P)return;
+  clampDates();
+  const{t0,px}=series();
+  const amt=Math.max(0,+$('amt').value||0), fee=Math.min(Math.max(+$('fee').value||0,0),10)/100;
+  const i0=Math.round((toD($('start').value)-t0)/DAY), i1=Math.round((toD($('end').value)-t0)/DAY);
+  let inv=0,coins=0,buys=0,peak=0,mdd=0,lastM=-1;
+  const pts=[];
+  for(let i=i0;i<=i1;i++){
+    const d=new Date(t0+i*DAY), m=d.getUTCFullYear()*12+d.getUTCMonth();
+    let buy=S.freq==='d'||(S.freq==='w'&&(i-i0)%7===0)||(S.freq==='m'&&m!==lastM);
+    if(buy){lastM=m;inv+=amt;coins+=amt*(1-fee)/px[i];buys++}
+    const v=coins*px[i];
+    if(v>peak)peak=v; if(peak>0)mdd=Math.min(mdd,v/peak-1);
+    pts.push([t0+i*DAY,v,inv]);
+  }
+  const last=px[i1], val=coins*last;
+  const lc=inv*(1-fee)/px[i0];
+  let lpk=0,lmdd=0;
+  for(const p of pts){const lv=lc*px[Math.round((p[0]-t0)/DAY)];p.push(lv);if(lv>lpk)lpk=lv;lmdd=Math.min(lmdd,lv/lpk-1)}
+  R={inv,val,coins,buys,mdd,avg:coins?inv/coins:0,lump:lc*last,lmdd,pts,start:toD($('start').value)};
+  render();
+}
+function render(){
+  if(!R)return;
+  const l=L(), r=R, pl=r.inv?(r.val/r.inv-1)*100:0;
+  $('h1').innerHTML=fill(l.h1,{amt:esc(money(+$('amt').value||0)),freq:l.every[S.freq],coin:S.coin,start:esc(fdate(r.start)),val:esc(money(r.val))});
+  const k=[[l.inv,money(r.inv)],[l.val,money(r.val),'',1],[l.pnl,pct(pl),money(r.val-r.inv)],[fill(l.coins,{coin:S.coin}),num(r.coins,S.coin==='BTC'?6:4)],[l.avg,money(r.avg)],[l.buys,num(r.buys,0)],[l.mdd,num(r.mdd*100,1)+' %',l.mddn]];
+  $('kpis').innerHTML=k.map(([a,b,c,h])=>`<div class="kpi${h?' hi':''}"><span>${esc(a)}</span><b>${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</div>`).join('');
+  $('legend').innerHTML=[['var(--rose)',l.lv],['var(--mute)',l.li],['var(--gold)',l.ll]].map(([c,t])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');
+  const mx=Math.max(r.val,r.lump,1), rows=[[l.dca,r.val,'var(--rose)',r.mdd],[l.lump,r.lump,'var(--gold)',r.lmdd]];
+  $('vs').innerHTML=`<b>${esc(l.vsH)}</b>`+rows.map(([n,v,c,d])=>`<div><span>${esc(n)}</span><i style="width:${v/mx*100}%;background:${c}"></i><span>${esc(money(v))} · ${esc(l.mdd)} ${esc(num(d*100,1))} %</span></div>`).join('');
+  draw();
+}
+const svg=$('chart'),tip=$('tip');
+function draw(){
+  if(!R)return;
+  const W=svg.clientWidth,H=svg.clientHeight,pd={l:8,r:92,t:10,b:26},pts=R.pts;
+  if(W<10||pts.length<2){svg.innerHTML='';return}
+  const step=Math.max(1,Math.floor(pts.length/Math.min(W,900)));
+  const sp=pts.filter((_,i)=>i%step===0||i===pts.length-1);
+  const ym=Math.max(...sp.map(p=>Math.max(p[1],p[2],p[3])))*1.05||1;
+  const x=t=>pd.l+(t-sp[0][0])/(sp[sp.length-1][0]-sp[0][0]||1)*(W-pd.l-pd.r), y=v=>H-pd.b-v/ym*(H-pd.t-pd.b);
+  const path=k=>'M'+sp.map(p=>x(p[0]).toFixed(1)+','+y(p[k]).toFixed(1)).join('L');
+  let g='';
+  for(let i=0;i<=4;i++){const v=ym*i/4,yy=y(v);g+=`<line x1="${pd.l}" x2="${W-pd.r}" y1="${yy}" y2="${yy}" stroke="#3d2b47"/><text x="${W-pd.r+6}" y="${yy+4}" fill="#c7b8d3" font-size="12">${esc(money(v,0))}</text>`}
+  const y0=new Date(sp[0][0]).getUTCFullYear(),y1=new Date(sp[sp.length-1][0]).getUTCFullYear(),ys=Math.max(1,Math.ceil((y1-y0+1)/Math.max(2,Math.floor(W/90))));
+  for(let yr=y0+1;yr<=y1;yr+=ys){const xx=x(Date.UTC(yr,0,1));g+=`<text x="${xx}" y="${H-6}" fill="#c7b8d3" font-size="12" text-anchor="middle">${yr}</text>`}
+  if(y1===y0)g+=`<text x="${pd.l}" y="${H-6}" fill="#c7b8d3" font-size="12">${y0}</text>`;
+  const area=path(1)+`L${x(sp[sp.length-1][0])},${y(0)}L${x(sp[0][0])},${y(0)}Z`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=g+`<path d="${area}" fill="#ff8fa3" opacity=".12"/><path d="${path(3)}" fill="none" stroke="#ffd27a" stroke-width="1.5"/><path d="${path(2)}" fill="none" stroke="#c7b8d3" stroke-width="1.5" stroke-dasharray="4 3"/><path d="${path(1)}" fill="none" stroke="#ff8fa3" stroke-width="2.2"/><line id="hx" y1="${pd.t}" y2="${H-pd.b}" stroke="#fff" opacity="0"/>`;
+  svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),px=e.clientX-b.left,f=(px-pd.l)/(W-pd.l-pd.r);if(f<0||f>1){tip.style.display='none';return}
+    const p=sp[Math.round(f*(sp.length-1))],l=L(),hx=svg.querySelector('#hx');hx.setAttribute('x1',x(p[0]));hx.setAttribute('x2',x(p[0]));hx.setAttribute('opacity','.4');
+    tip.textContent='';[fdate(p[0]),l.lv+': '+money(p[1]),l.li+': '+money(p[2]),l.ll+': '+money(p[3])].forEach((s,i)=>{const d=document.createElement('div');d.textContent=s;if(!i)d.style.fontWeight=600;tip.appendChild(d)});
+    tip.style.display='block';tip.style.left=Math.min(px+12,W-tip.offsetWidth)+'px';tip.style.top='10px'};
+  svg.onpointerleave=()=>{tip.style.display='none';const hx=svg.querySelector('#hx');if(hx)hx.setAttribute('opacity','0')};
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+function setLang(l){
+  S.lang=T[l]?l:'en';const t=L();
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-t]').forEach(e=>{const v=t[e.dataset.t];if(typeof v==='string')e.textContent=v});
+  $('langs').innerHTML=Object.keys(T).map(k=>`<a href="../${k}/index.html" hreflang="${k}" lang="${k}" aria-current="${k===S.lang}">${T[k].n}</a>`).join('');
+  $('presets').innerHTML=t.pre.map((p,i)=>`<button type="button" data-p="${i}">${esc(p)}</button>`).join('');
+  $('cols').innerHTML=t.cols.map(([a,b])=>`<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('');
+  $('faq').innerHTML=t.faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  $('range').textContent='';calc();
+}
+function seg(id,key){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;mark(id,key);calc()})}
+function mark(id,key){$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[key]))}
+seg('coin','coin');seg('freq','freq');mark('coin','coin');mark('freq','freq');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;const[a,z]=bounds(),i=+b.dataset.p;
+  const s=i===3?toD('2018-01-01'):z-[365,1095,1826][i]*DAY;$('start').value=iso(Math.max(a,s));$('end').value=iso(z);calc()});
+for(const id of['amt','cur','start','end','fee'])$(id).addEventListener('input',calc);
+
+let l0=document.documentElement.dataset.lang;if(!T[l0])l0='en';
+setLang(l0);
+fetch('../data/prices.json').then(r=>r.json()).then(d=>{P=d;const z=bounds()[1];$('start').value=iso(z-1826*DAY);calc()}).catch(()=>{$('range').textContent='Price data could not be loaded.'});
+}
+</script>
+</body>
+</html>

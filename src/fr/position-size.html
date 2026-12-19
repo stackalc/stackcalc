@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur de taille de position crypto – Risque, levier, liquidation</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<meta name="description" content="Calculateur gratuit de taille de position : combien acheter pour que votre stop loss ne coûte que le risque choisi. Marge, levier, liquidation et risque/rendement.">
+<link rel="canonical" href="__DOMAIN__/fr/position-size.html">
+<link rel="alternate" hreflang="en" href="__DOMAIN__/en/position-size.html">
+<link rel="alternate" hreflang="it" href="__DOMAIN__/it/position-size.html">
+<link rel="alternate" hreflang="de" href="__DOMAIN__/de/position-size.html">
+<link rel="alternate" hreflang="zh" href="__DOMAIN__/zh/position-size.html">
+<link rel="alternate" hreflang="fr" href="__DOMAIN__/fr/position-size.html">
+<link rel="alternate" hreflang="es" href="__DOMAIN__/es/position-size.html">
+<link rel="alternate" hreflang="x-default" href="__DOMAIN__/en/position-size.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<!--ADSENSE-->
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--bg2:#24162b;--ink:#fff;--mute:#c7b8d3;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3d2b47;--gold:#ffd27a;--green:#7fe0b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 .4em}
+.w{max-width:1240px;margin:auto;padding:0 18px}
+a{color:var(--rose)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header .w{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-block:14px;border-bottom:1px solid var(--line)}
+.logo{font:600 19px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none}
+.logo b{color:var(--rose);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:4px 16px}
+.tools a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0;min-height:40px;display:inline-flex;align-items:center}
+.tools a[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px var(--rose)}
+.langs{display:flex;flex-wrap:wrap;gap:4px}
+.langs a{padding:8px 10px;min-height:40px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;display:inline-flex;align-items:center}
+.langs a[aria-current=true]{background:var(--rose);color:var(--bg)}
+</style>
+<header><div class="w">
+  <a class="logo" href="index.html">Stack<b>Calc</b></a>
+  <nav class="tools" id="tools"><a href="index.html" data-t="tDca">Calculateur DCA</a><a href="position-size.html" aria-current="page" data-t="tPos">Taille de position</a><a href="pnl.html" data-t="tPnl">Gain / perte</a></nav>
+  <nav class="langs" id="langs" aria-label="Language"><a href="../en/position-size.html" hreflang="en" lang="en" aria-current="false">English</a><a href="../it/position-size.html" hreflang="it" lang="it" aria-current="false">Italiano</a><a href="../de/position-size.html" hreflang="de" lang="de" aria-current="false">Deutsch</a><a href="../zh/position-size.html" hreflang="zh" lang="zh" aria-current="false">中文</a><a href="../fr/position-size.html" hreflang="fr" lang="fr" aria-current="true">Français</a><a href="../es/position-size.html" hreflang="es" lang="es" aria-current="false">Español</a></nav>
+</div></header>
+
+<style>
+.hero{padding-block:30px 8px}
+.hero h1{font-size:clamp(32px,5.2vw,52px);max-width:24ch}
+.hero h1 b{color:var(--rose);font-weight:600}
+.hero p{color:var(--mute);margin:0;max-width:70ch}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;padding-block:22px 30px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.form{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;align-content:start}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:600}
+input,select{width:100%;min-height:44px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{border:1px solid var(--line);background:none;border-radius:20px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13px;color:var(--mute)}
+.presets button[aria-pressed=true]{border-color:var(--rose);color:var(--ink)}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:18px;align-content:start}
+@media(max-width:640px){.res{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-content:start}
+.kpi{border-left:3px solid var(--dusk);padding:4px 0 4px 12px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{font:600 clamp(20px,2.4vw,26px)/1.15 "Inter Tight",sans-serif}
+.kpi.hi{border-color:var(--rose)}.kpi.hi b{color:var(--rose)}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+.ladder{position:relative;min-height:340px;border-left:2px solid var(--line);margin-left:8px}
+.lv{position:absolute;left:0;right:0;transform:translateY(-50%);display:flex;align-items:center;gap:8px;font-size:13px}
+.lv::before{content:"";width:22px;height:2px;background:currentColor;flex:none;margin-left:-2px}
+.lv b{font-weight:600}
+.zone{position:absolute;left:-2px;width:8px}
+.warn{grid-column:1/-1;border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:10px 12px;font-size:14px;display:none}
+.streak{grid-column:1/-1}
+.streak h3{font:600 18px "Inter Tight",sans-serif;margin:0 0 8px}
+.bars{display:grid;gap:6px}
+.bars div{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bars i{display:block;height:14px;border-radius:3px;background:var(--rose)}
+.bars span:last-child{text-align:end;font-weight:600}
+.note{font-size:13px;color:var(--mute);grid-column:1/-1;margin:0}
+.ad{grid-column:1/-1;border:1px dashed var(--line);border-radius:8px;padding:16px;text-align:center;color:var(--mute);font-size:13px}
+</style>
+<main>
+<section class="w hero">
+  <h1 id="h1">Achetez <b>0,052632 BTC</b> pour que votre stop loss ne coûte que 100 USDT</h1>
+  <p data-t="sub">Saisissez votre capital, la perte acceptée, votre entrée et votre stop loss. Le calculateur indique la taille de la position, la marge nécessaire et le prix de liquidation.</p>
+</section>
+
+<section class="w main">
+  <form class="form" onsubmit="return false">
+    <div class="two">
+      <div><label for="bal" data-t="bal">Capital du compte</label><input id="bal" type="number" min="0" step="any" inputmode="decimal" value="10000"></div>
+      <div><label for="ccy" data-t="ccy">Devise</label><select id="ccy"><option>USDT</option><option>USDC</option><option>USD</option><option>EUR</option></select></div>
+    </div>
+    <div><label for="risk" data-t="risk">Risque par trade (%)</label><input id="risk" type="number" min="0" max="100" step="0.1" value="1"></div>
+    <div class="presets" id="rp"><button type="button" data-v="0.5" aria-pressed="false">0.5 %</button><button type="button" data-v="1" aria-pressed="true">1 %</button><button type="button" data-v="2" aria-pressed="false">2 %</button><button type="button" data-v="3" aria-pressed="false">3 %</button></div>
+    <div><label for="sym" data-t="sym">Crypto (libellé)</label><input id="sym" value="BTC" maxlength="12"></div>
+    <div class="two">
+      <div><label for="entry" data-t="entry">Prix d'entrée</label><input id="entry" type="number" min="0" step="any" inputmode="decimal" value="47500"></div>
+      <div><label for="stop" data-t="stop">Stop loss</label><input id="stop" type="number" min="0" step="any" inputmode="decimal" value="45600"></div>
+    </div>
+    <div class="two">
+      <div><label for="tp" data-t="tp">Take profit (facultatif)</label><input id="tp" type="number" min="0" step="any" inputmode="decimal" value="53200"></div>
+      <div><label for="lev" data-t="lev">Levier (×)</label><input id="lev" type="number" min="1" max="200" step="1" value="3"></div>
+    </div>
+    <div><label for="fee" data-t="fee">Frais par côté (%)</label><input id="fee" type="number" min="0" max="5" step="0.01" value="0.05"></div>
+  </form>
+
+  <div class="res" aria-live="polite">
+    <div class="kpis" id="kpis"><div class="kpi hi"><span>Taille de position</span><b>0,052632 BTC</b></div><div class="kpi"><span>Valeur de la position</span><b>2 500 USDT</b></div><div class="kpi"><span>Montant risqué</span><b>100 USDT</b><small>1 %</small></div><div class="kpi"><span>Distance du stop</span><b>4 %</b><small>1 900</small></div><div class="kpi"><span>Marge nécessaire</span><b>833,33 USDT</b><small>8,3 % du capital</small></div><div class="kpi"><span>Risque / rendement</span><b>1 : 3</b></div><div class="kpi"><span>Gain au take profit</span><b>300 USDT</b></div><div class="kpi"><span>Frais estimés</span><b>2,45 USDT</b></div><div class="kpi"><span>Liquidation (env.)</span><b>31 904,17</b></div><div class="kpi"><span>Sens</span><b>LONG</b></div></div>
+    <div class="ladder" id="ladder" aria-hidden="true"><div class="zone" style="top:29.970516600435836%;height:7.691321625432643%;background:var(--rose);opacity:.35"></div><div class="zone" style="top:6.896551724137923%;height:23.073964876297914%;background:var(--green);opacity:.35"></div><div class="lv" style="top:29.970516600435836%;color:var(--ink)"><span><b>Entrée</b> 47 500</span></div><div class="lv" style="top:37.66183822586848%;color:var(--rose)"><span><b>Stop</b> 45 600</span></div><div class="lv" style="top:6.896551724137923%;color:var(--green)"><span><b>Objectif</b> 53 200</span></div><div class="lv" style="top:93.10344827586206%;color:var(--gold)"><span><b>Liquidation</b> 31 904,17</span></div></div>
+    <div class="warn" id="warn" style="display: none;"></div>
+    <div class="streak"><h3 data-t="strH">Si vous perdez plusieurs trades d'affilée</h3><div class="bars" id="bars"><div><span>3 pertes</span><i style="width:16.310890490876982%"></i><span>−3 %</span></div><div><span>5 pertes</span><i style="width:26.914781625010857%"></i><span>−4,9 %</span></div><div><span>10 pertes</span><i style="width:52.51047114562749%"></i><span>−9,6 %</span></div><div><span>20 pertes</span><i style="width:100%"></i><span>−18,2 %</span></div></div></div>
+    <p class="note" data-t="disc">Le prix de liquidation est une approximation pour une position isolée avec 0,5 % de marge de maintenance ; chaque plateforme le calcule un peu différemment. Les frais sont estimés à l'ouverture et à la clôture. Pas un conseil financier.</p>
+    </div>
+</section>
+</main>
+
+<style>
+.band{background:var(--bg2);border-block:1px solid var(--line);padding:40px 0}
+.band h2,.faq h2{font-size:clamp(28px,4vw,40px)}
+.formula{font:600 clamp(18px,2.6vw,24px) "Inter Tight",sans-serif;color:var(--rose);margin:0 0 18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.cols p{color:var(--mute);margin:0}
+.cols h3{font:600 19px "Inter Tight",sans-serif;margin:0 0 6px;color:var(--rose)}
+.faq{padding-block:40px 50px;max-width:900px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:600;font-size:17px;cursor:pointer}
+details p{color:var(--mute);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:14px}
+.fw{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}.legal{display:flex;gap:18px}.legal a{color:var(--mute)}
+</style>
+<section class="band"><div class="w">
+  <h2 data-t="howH">Comment se calcule la taille de position</h2>
+  <p class="formula" data-t="formula">Taille = (capital × risque %) ÷ (entrée − stop loss)</p>
+  <div class="cols" id="cols"><div><h3>Le stop décide de la taille</h3><p>Plus le stop est loin, plus la position est petite. Vous risquez la même somme à chaque trade, quelle que soit la distance du stop.</p></div><div><h3>Le levier change la marge, pas le risque</h3><p>Avec la bonne taille, le levier réduit seulement l'argent bloqué en marge. La perte au stop reste la même, sauf si la liquidation arrive avant.</p></div><div><h3>Un petit risque survit aux séries perdantes</h3><p>À 1 % par trade, dix pertes d'affilée coûtent environ 10 % du compte. À 5 %, environ 40 %.</p></div></div>
+</div></section>
+<section class="w faq">
+  <h2 data-t="faqH">Questions fréquentes</h2>
+  <div id="faq"><details><summary>Combien risquer par trade ?</summary><p>Beaucoup de traders utilisent 0,5 % à 2 % du compte par trade. Plus le risque est faible, plus on résiste longtemps à une série de pertes.</p></details><details><summary>Cela marche-t-il pour un short ?</summary><p>Oui. Si le stop loss est au-dessus de l'entrée, le calculateur traite le trade comme un short.</p></details><details><summary>Pourquoi la liquidation peut-elle venir avant le stop ?</summary><p>Avec un fort levier la marge est petite et la plateforme ferme la position après un petit mouvement contraire. Si la liquidation est plus proche que le stop, baissez le levier.</p></details><details><summary>Cela marche-t-il en spot ?</summary><p>Oui : mettez le levier à 1. La marge est alors égale à la valeur de la position.</p></details></div>
+</section>
+<footer><div class="w fw"><span data-t="foot">© 2026 StackCalc — outil pédagogique gratuit. Pas un conseil financier.</span><nav class="legal"><a href="../en/privacy.html">Privacy</a><a href="../en/cookie.html">Cookie</a><a href="../en/contact.html" data-t="contact">Contact</a></nav></div></footer>
+
+<script>
+{
+const T={
+en:{n:'English',loc:'en-US',contact:'Contact',tDca:'DCA calculator',tPos:'Position size',tPnl:'Profit / loss',
+ h1:'{dir} <b>{qty} {sym}</b> so that your stop loss costs only {risk}',long:'Buy',short:'Sell',
+ sub:'Enter your balance, how much you accept to lose, your entry and your stop loss. The calculator tells you how big the position must be, the margin it needs and where liquidation would be.',
+ bal:'Account balance',ccy:'Currency',risk:'Risk per trade (%)',sym:'Coin (label only)',entry:'Entry price',stop:'Stop loss',tp:'Take profit (optional)',lev:'Leverage (×)',fee:'Fee per side (%)',
+ k:{size:'Position size',val:'Position value',risk:'Amount at risk',dist:'Stop distance',margin:'Margin needed',share:'of balance',rr:'Risk / reward',prof:'Profit at take profit',fees:'Estimated fees',liq:'Liquidation (approx.)',side:'Direction'},
+ lad:{e:'Entry',s:'Stop',t:'Target',l:'Liquidation'},
+ w:{liq:'Warning: liquidation comes before your stop loss. Lower the leverage.',marg:'Warning: the margin needed is larger than your balance. Raise the leverage or reduce the risk.',bad:'Stop loss must be different from the entry price.',tp:'The take profit is on the wrong side of the entry.'},
+ strH:'If you lose several trades in a row',strL:'{n} losses',
+ disc:'Liquidation price is an approximation for an isolated position with 0.5% maintenance margin; every exchange calculates it slightly differently. Fees are an estimate for opening and closing. Not financial advice.',ad:'Advertisement',
+ howH:'How position size is calculated',formula:'Position size = (balance × risk %) ÷ (entry − stop loss)',
+ cols:[['The stop decides the size','The farther the stop, the smaller the position. You risk the same money on every trade whatever the stop distance.'],['Leverage changes the margin, not the risk','With a correct size, leverage only reduces the money you lock as margin. The loss at the stop stays the same, unless liquidation comes first.'],['Small risk survives streaks','At 1% per trade, ten losses in a row cost about 10% of the account. At 5% they cost about 40%.']],
+ faqH:'Frequently asked questions',
+ faq:[['How much should I risk per trade?','Many traders use 0.5% to 2% of the account per trade. The lower the risk, the longer you survive a losing streak.'],['Does it work for short positions?','Yes. If the stop loss is above the entry the calculator treats the trade as a short.'],['Why can liquidation come before the stop?','With high leverage the margin is small and the exchange closes the position after a small move against you. If liquidation is closer than your stop, lower the leverage.'],['Does it work for spot trading?','Yes: set leverage to 1. The margin then equals the position value.']],
+ foot:'© 2026 StackCalc — free educational tool. Not financial advice.'},
+it:{n:'Italiano',loc:'it-IT',contact:'Contatti',tDca:'Calcolatore DCA',tPos:'Dimensione posizione',tPnl:'Profitto / perdita',
+ h1:'{dir} <b>{qty} {sym}</b> perché lo stop loss ti costi solo {risk}',long:'Compra',short:'Vendi',
+ sub:'Inserisci il capitale, quanto accetti di perdere, l\'entrata e lo stop loss. Il calcolatore ti dice quanto deve essere grande la posizione, il margine che serve e dove sarebbe la liquidazione.',
+ bal:'Capitale del conto',ccy:'Valuta',risk:'Rischio per operazione (%)',sym:'Moneta (solo etichetta)',entry:'Prezzo di entrata',stop:'Stop loss',tp:'Take profit (facoltativo)',lev:'Leva (×)',fee:'Commissione per lato (%)',
+ k:{size:'Dimensione posizione',val:'Valore della posizione',risk:'Importo a rischio',dist:'Distanza dello stop',margin:'Margine necessario',share:'del capitale',rr:'Rischio / rendimento',prof:'Guadagno al take profit',fees:'Commissioni stimate',liq:'Liquidazione (circa)',side:'Direzione'},
+ lad:{e:'Entrata',s:'Stop',t:'Target',l:'Liquidazione'},
+ w:{liq:'Attenzione: la liquidazione arriva prima dello stop loss. Abbassa la leva.',marg:'Attenzione: il margine necessario supera il capitale. Alza la leva o riduci il rischio.',bad:'Lo stop loss deve essere diverso dal prezzo di entrata.',tp:'Il take profit è dalla parte sbagliata rispetto all\'entrata.'},
+ strH:'Se perdi più operazioni di fila',strL:'{n} perdite',
+ disc:'Il prezzo di liquidazione è un\'approssimazione per una posizione isolata con margine di mantenimento dello 0,5%: ogni exchange lo calcola in modo leggermente diverso. Le commissioni sono stimate su apertura e chiusura. Non è consulenza finanziaria.',ad:'Pubblicità',
+ howH:'Come si calcola la dimensione della posizione',formula:'Dimensione = (capitale × rischio %) ÷ (entrata − stop loss)',
+ cols:[['Lo stop decide la dimensione','Più lontano è lo stop, più piccola è la posizione. Rischi la stessa cifra in ogni operazione, qualunque sia la distanza dello stop.'],['La leva cambia il margine, non il rischio','Con la dimensione giusta, la leva riduce solo i soldi bloccati come margine. La perdita allo stop resta uguale, a meno che non arrivi prima la liquidazione.'],['Un rischio piccolo sopravvive alle serie negative','All\'1% per operazione, dieci perdite di fila costano circa il 10% del conto. Al 5% costano circa il 40%.']],
+ faqH:'Domande frequenti',
+ faq:[['Quanto rischiare per operazione?','Molti trader usano dallo 0,5% al 2% del conto per operazione. Più basso è il rischio, più a lungo sopravvivi a una serie di perdite.'],['Funziona anche per lo short?','Sì. Se lo stop loss è sopra l\'entrata, il calcolatore considera l\'operazione uno short.'],['Perché la liquidazione può arrivare prima dello stop?','Con leva alta il margine è piccolo e l\'exchange chiude la posizione dopo un piccolo movimento contrario. Se la liquidazione è più vicina dello stop, abbassa la leva.'],['Funziona per lo spot?','Sì: imposta la leva a 1. Il margine è allora uguale al valore della posizione.']],
+ foot:'© 2026 StackCalc — strumento educativo gratuito. Non è consulenza finanziaria.'},
+de:{n:'Deutsch',loc:'de-DE',contact:'Kontakt',tDca:'Sparplan-Rechner',tPos:'Positionsgröße',tPnl:'Gewinn / Verlust',
+ h1:'{dir} <b>{qty} {sym}</b>, damit dein Stop-Loss nur {risk} kostet',long:'Kaufe',short:'Verkaufe',
+ sub:'Gib Kontostand, akzeptierten Verlust, Einstieg und Stop-Loss ein. Der Rechner zeigt, wie groß die Position sein muss, welche Margin sie braucht und wo die Liquidation läge.',
+ bal:'Kontostand',ccy:'Währung',risk:'Risiko pro Trade (%)',sym:'Coin (nur Bezeichnung)',entry:'Einstiegskurs',stop:'Stop-Loss',tp:'Take-Profit (optional)',lev:'Hebel (×)',fee:'Gebühr pro Seite (%)',
+ k:{size:'Positionsgröße',val:'Positionswert',risk:'Betrag im Risiko',dist:'Stop-Abstand',margin:'Benötigte Margin',share:'des Kontos',rr:'Chance / Risiko',prof:'Gewinn beim Take-Profit',fees:'Geschätzte Gebühren',liq:'Liquidation (ca.)',side:'Richtung'},
+ lad:{e:'Einstieg',s:'Stop',t:'Ziel',l:'Liquidation'},
+ w:{liq:'Achtung: die Liquidation liegt vor deinem Stop-Loss. Senke den Hebel.',marg:'Achtung: die benötigte Margin ist größer als dein Kontostand. Erhöhe den Hebel oder senke das Risiko.',bad:'Der Stop-Loss muss vom Einstiegskurs abweichen.',tp:'Der Take-Profit liegt auf der falschen Seite des Einstiegs.'},
+ strH:'Wenn du mehrere Trades hintereinander verlierst',strL:'{n} Verluste',
+ disc:'Der Liquidationspreis ist eine Näherung für eine isolierte Position mit 0,5 % Erhaltungsmargin; jede Börse rechnet etwas anders. Gebühren sind für Eröffnung und Schließung geschätzt. Keine Anlageberatung.',ad:'Anzeige',
+ howH:'So wird die Positionsgröße berechnet',formula:'Positionsgröße = (Kontostand × Risiko %) ÷ (Einstieg − Stop-Loss)',
+ cols:[['Der Stop bestimmt die Größe','Je weiter der Stop, desto kleiner die Position. Du riskierst bei jedem Trade denselben Betrag, egal wie weit der Stop ist.'],['Der Hebel ändert die Margin, nicht das Risiko','Bei richtiger Größe senkt der Hebel nur das als Margin gebundene Geld. Der Verlust am Stop bleibt gleich, außer die Liquidation kommt zuerst.'],['Kleines Risiko übersteht Verlustserien','Bei 1 % pro Trade kosten zehn Verluste in Folge etwa 10 % des Kontos. Bei 5 % etwa 40 %.']],
+ faqH:'Häufige Fragen',
+ faq:[['Wie viel sollte ich pro Trade riskieren?','Viele Trader nutzen 0,5 % bis 2 % des Kontos pro Trade. Je kleiner das Risiko, desto länger übersteht man eine Verlustserie.'],['Funktioniert es auch für Shorts?','Ja. Liegt der Stop-Loss über dem Einstieg, behandelt der Rechner den Trade als Short.'],['Warum kann die Liquidation vor dem Stop liegen?','Bei hohem Hebel ist die Margin klein und die Börse schließt die Position schon nach einer kleinen Gegenbewegung. Liegt die Liquidation näher als der Stop, senke den Hebel.'],['Funktioniert es für Spot-Handel?','Ja: setze den Hebel auf 1. Die Margin entspricht dann dem Positionswert.']],
+ foot:'© 2026 StackCalc — kostenloses Lernwerkzeug. Keine Anlageberatung.'},
+zh:{n:'中文',loc:'zh-CN',contact:'联系',tDca:'定投计算器',tPos:'仓位计算器',tPnl:'盈亏计算器',
+ h1:'{dir} <b>{qty} {sym}</b>，止损时只亏 {risk}',long:'买入',short:'卖出',
+ sub:'输入账户余额、可接受的亏损、入场价和止损价。计算器告诉你仓位应多大、所需保证金以及大致强平价格。',
+ bal:'账户余额',ccy:'货币',risk:'每笔风险 (%)',sym:'币种（仅标签）',entry:'入场价',stop:'止损价',tp:'止盈价（可选）',lev:'杠杆 (×)',fee:'单边手续费 (%)',
+ k:{size:'仓位数量',val:'仓位价值',risk:'风险金额',dist:'止损距离',margin:'所需保证金',share:'占余额',rr:'风险回报比',prof:'止盈时盈利',fees:'预计手续费',liq:'强平价（约）',side:'方向'},
+ lad:{e:'入场',s:'止损',t:'目标',l:'强平'},
+ w:{liq:'警告：强平价在止损之前触发。请降低杠杆。',marg:'警告：所需保证金超过账户余额。请提高杠杆或降低风险。',bad:'止损价必须不同于入场价。',tp:'止盈价位于入场价的错误一侧。'},
+ strH:'如果连续亏损多笔',strL:'连亏 {n} 笔',
+ disc:'强平价为逐仓、维持保证金率 0.5% 的近似值，各交易所计算方式略有不同。手续费按开仓和平仓估算。不构成投资建议。',ad:'广告',
+ howH:'仓位如何计算',formula:'仓位数量 = (余额 × 风险 %) ÷ (入场价 − 止损价)',
+ cols:[['止损决定仓位','止损越远，仓位越小。无论止损距离多少，每笔交易承担的金额相同。'],['杠杆改变保证金，不改变风险','仓位正确时，杠杆只减少占用的保证金。止损时的亏损不变，除非先触发强平。'],['小风险能扛过连亏','每笔 1% 风险，连亏十笔约损失账户 10%；每笔 5% 则约 40%。']],
+ faqH:'常见问题',
+ faq:[['每笔应承担多少风险？','许多交易者每笔使用账户的 0.5% 至 2%。风险越低，越能扛过连续亏损。'],['适用于做空吗？','适用。如果止损高于入场价，计算器按做空处理。'],['为什么强平可能先于止损？','杠杆高时保证金少，价格小幅反向波动交易所就会平仓。如果强平价比止损更近，请降低杠杆。'],['适用于现货吗？','适用：将杠杆设为 1，保证金即等于仓位价值。']],
+ foot:'© 2026 StackCalc — 免费教育工具。不构成投资建议。'},
+fr:{n:'Français',loc:'fr-FR',contact:'Contact',tDca:'Calculateur DCA',tPos:'Taille de position',tPnl:'Gain / perte',
+ h1:'{dir} <b>{qty} {sym}</b> pour que votre stop loss ne coûte que {risk}',long:'Achetez',short:'Vendez',
+ sub:'Saisissez votre capital, la perte acceptée, votre entrée et votre stop loss. Le calculateur indique la taille de la position, la marge nécessaire et le prix de liquidation.',
+ bal:'Capital du compte',ccy:'Devise',risk:'Risque par trade (%)',sym:'Crypto (libellé)',entry:'Prix d\'entrée',stop:'Stop loss',tp:'Take profit (facultatif)',lev:'Levier (×)',fee:'Frais par côté (%)',
+ k:{size:'Taille de position',val:'Valeur de la position',risk:'Montant risqué',dist:'Distance du stop',margin:'Marge nécessaire',share:'du capital',rr:'Risque / rendement',prof:'Gain au take profit',fees:'Frais estimés',liq:'Liquidation (env.)',side:'Sens'},
+ lad:{e:'Entrée',s:'Stop',t:'Objectif',l:'Liquidation'},
+ w:{liq:'Attention : la liquidation arrive avant votre stop loss. Baissez le levier.',marg:'Attention : la marge nécessaire dépasse votre capital. Augmentez le levier ou réduisez le risque.',bad:'Le stop loss doit être différent du prix d\'entrée.',tp:'Le take profit est du mauvais côté de l\'entrée.'},
+ strH:'Si vous perdez plusieurs trades d\'affilée',strL:'{n} pertes',
+ disc:'Le prix de liquidation est une approximation pour une position isolée avec 0,5 % de marge de maintenance ; chaque plateforme le calcule un peu différemment. Les frais sont estimés à l\'ouverture et à la clôture. Pas un conseil financier.',ad:'Publicité',
+ howH:'Comment se calcule la taille de position',formula:'Taille = (capital × risque %) ÷ (entrée − stop loss)',
+ cols:[['Le stop décide de la taille','Plus le stop est loin, plus la position est petite. Vous risquez la même somme à chaque trade, quelle que soit la distance du stop.'],['Le levier change la marge, pas le risque','Avec la bonne taille, le levier réduit seulement l\'argent bloqué en marge. La perte au stop reste la même, sauf si la liquidation arrive avant.'],['Un petit risque survit aux séries perdantes','À 1 % par trade, dix pertes d\'affilée coûtent environ 10 % du compte. À 5 %, environ 40 %.']],
+ faqH:'Questions fréquentes',
+ faq:[['Combien risquer par trade ?','Beaucoup de traders utilisent 0,5 % à 2 % du compte par trade. Plus le risque est faible, plus on résiste longtemps à une série de pertes.'],['Cela marche-t-il pour un short ?','Oui. Si le stop loss est au-dessus de l\'entrée, le calculateur traite le trade comme un short.'],['Pourquoi la liquidation peut-elle venir avant le stop ?','Avec un fort levier la marge est petite et la plateforme ferme la position après un petit mouvement contraire. Si la liquidation est plus proche que le stop, baissez le levier.'],['Cela marche-t-il en spot ?','Oui : mettez le levier à 1. La marge est alors égale à la valeur de la position.']],
+ foot:'© 2026 StackCalc — outil pédagogique gratuit. Pas un conseil financier.'},
+es:{n:'Español',loc:'es-ES',contact:'Contacto',tDca:'Calculadora DCA',tPos:'Tamaño de posición',tPnl:'Ganancia / pérdida',
+ h1:'{dir} <b>{qty} {sym}</b> para que tu stop loss solo cueste {risk}',long:'Compra',short:'Vende',
+ sub:'Introduce tu capital, cuánto aceptas perder, tu entrada y tu stop loss. La calculadora te dice el tamaño de la posición, el margen necesario y dónde estaría la liquidación.',
+ bal:'Capital de la cuenta',ccy:'Divisa',risk:'Riesgo por operación (%)',sym:'Moneda (solo etiqueta)',entry:'Precio de entrada',stop:'Stop loss',tp:'Take profit (opcional)',lev:'Apalancamiento (×)',fee:'Comisión por lado (%)',
+ k:{size:'Tamaño de posición',val:'Valor de la posición',risk:'Importe en riesgo',dist:'Distancia del stop',margin:'Margen necesario',share:'del capital',rr:'Riesgo / beneficio',prof:'Ganancia en el take profit',fees:'Comisiones estimadas',liq:'Liquidación (aprox.)',side:'Dirección'},
+ lad:{e:'Entrada',s:'Stop',t:'Objetivo',l:'Liquidación'},
+ w:{liq:'Atención: la liquidación llega antes que tu stop loss. Baja el apalancamiento.',marg:'Atención: el margen necesario supera tu capital. Sube el apalancamiento o reduce el riesgo.',bad:'El stop loss debe ser distinto del precio de entrada.',tp:'El take profit está en el lado equivocado de la entrada.'},
+ strH:'Si pierdes varias operaciones seguidas',strL:'{n} pérdidas',
+ disc:'El precio de liquidación es una aproximación para una posición aislada con 0,5 % de margen de mantenimiento; cada exchange lo calcula de forma algo distinta. Las comisiones se estiman en apertura y cierre. No es asesoramiento financiero.',ad:'Publicidad',
+ howH:'Cómo se calcula el tamaño de posición',formula:'Tamaño = (capital × riesgo %) ÷ (entrada − stop loss)',
+ cols:[['El stop decide el tamaño','Cuanto más lejos el stop, más pequeña la posición. Arriesgas la misma cantidad en cada operación, sea cual sea la distancia del stop.'],['El apalancamiento cambia el margen, no el riesgo','Con el tamaño correcto, el apalancamiento solo reduce el dinero bloqueado como margen. La pérdida en el stop es la misma, salvo que llegue antes la liquidación.'],['Un riesgo pequeño sobrevive a las rachas','Al 1 % por operación, diez pérdidas seguidas cuestan cerca del 10 % de la cuenta. Al 5 %, cerca del 40 %.']],
+ faqH:'Preguntas frecuentes',
+ faq:[['¿Cuánto arriesgar por operación?','Muchos traders usan del 0,5 % al 2 % de la cuenta por operación. Cuanto menor el riesgo, más aguantas una racha de pérdidas.'],['¿Sirve para cortos?','Sí. Si el stop loss está por encima de la entrada, la calculadora trata la operación como un corto.'],['¿Por qué la liquidación puede llegar antes que el stop?','Con apalancamiento alto el margen es pequeño y el exchange cierra la posición tras un pequeño movimiento en contra. Si la liquidación está más cerca que el stop, baja el apalancamiento.'],['¿Sirve para spot?','Sí: pon el apalancamiento en 1. El margen es entonces igual al valor de la posición.']],
+ foot:'© 2026 StackCalc — herramienta educativa gratuita. No es asesoramiento financiero.'}
+};
+const $=id=>document.getElementById(id);
+let lang='en';
+const L=()=>T[lang];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const num=(v,d=2)=>new Intl.NumberFormat(L().loc,{maximumFractionDigits:d}).format(v);
+const px=v=>num(v,v>=1000?2:v>=1?4:8);
+const qty=v=>num(v,v>=100?2:v>=1?4:6);
+const money=v=>num(v,2)+' '+$('ccy').value;
+const MMR=0.005;
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function calc(){
+  const l=L(),g=id=>parseFloat($(id).value);
+  const bal=g('bal')||0,risk=(g('risk')||0)/100,e=g('entry'),s=g('stop'),tp=g('tp'),lev=Math.max(1,g('lev')||1),fee=(g('fee')||0)/100;
+  const sym=($('sym').value||'').trim()||'—';
+  $('rp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===risk*100));
+  const warn=$('warn');warn.style.display='none';
+  if(!(e>0)||!(s>0)||e===s){$('kpis').innerHTML='';$('ladder').innerHTML='';$('h1').textContent=l.w.bad;warn.textContent=l.w.bad;warn.style.display='block';return}
+  const long=s<e,dist=Math.abs(e-s),riskAmt=bal*risk,q=riskAmt/dist,val=q*e,margin=val/lev;
+  const fees=val*fee+q*s*fee;
+  const liq=long?e*(1-1/lev+MMR):e*(1+1/lev-MMR);
+  const hasTp=tp>0&&(long?tp>e:tp<e);
+  const rr=hasTp?Math.abs(tp-e)/dist:null,prof=hasTp?q*Math.abs(tp-e):null;
+  $('h1').innerHTML=fill(l.h1,{dir:long?l.long:l.short,qty:esc(qty(q)),sym:esc(sym),risk:esc(money(riskAmt))});
+  const k=[[l.k.size,qty(q)+' '+sym,'',1],[l.k.val,money(val)],[l.k.risk,money(riskAmt),num(risk*100,2)+' %'],[l.k.dist,num(dist/e*100,2)+' %',px(dist)],[l.k.margin,money(margin),num(bal?margin/bal*100:0,1)+' % '+l.k.share],
+   [l.k.rr,rr?'1 : '+num(rr,2):'—'],[l.k.prof,prof?money(prof):'—'],[l.k.fees,money(fees)],[l.k.liq,lev>1?px(liq):'—'],[l.k.side,long?'LONG':'SHORT']];
+  $('kpis').innerHTML=k.map(([a,b,c,h])=>`<div class="kpi${h?' hi':''}"><span>${esc(a)}</span><b>${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</div>`).join('');
+  const msgs=[];
+  if(lev>1&&(long?liq>=s:liq<=s))msgs.push(l.w.liq);
+  if(margin>bal)msgs.push(l.w.marg);
+  if(tp>0&&!hasTp)msgs.push(l.w.tp);
+  if(msgs.length){warn.textContent=msgs.join(' ');warn.style.display='block'}
+  const lv=[[e,l.lad.e,'var(--ink)'],[s,l.lad.s,'var(--rose)']];
+  if(hasTp)lv.push([tp,l.lad.t,'var(--green)']);
+  if(lev>1)lv.push([liq,l.lad.l,'var(--gold)']);
+  const ps=lv.map(v=>v[0]),hi=Math.max(...ps),lo=Math.min(...ps),pad=(hi-lo)*.08||e*.01;
+  const y=p=>((hi+pad-p)/((hi-lo)+2*pad))*100;
+  let z=`<div class="zone" style="top:${Math.min(y(e),y(s))}%;height:${Math.abs(y(e)-y(s))}%;background:var(--rose);opacity:.35"></div>`;
+  if(hasTp)z+=`<div class="zone" style="top:${Math.min(y(e),y(tp))}%;height:${Math.abs(y(e)-y(tp))}%;background:var(--green);opacity:.35"></div>`;
+  $('ladder').innerHTML=z+lv.map(([p,n,c])=>`<div class="lv" style="top:${y(p)}%;color:${c}"><span><b>${esc(n)}</b> ${esc(px(p))}</span></div>`).join('');
+  const ns=[3,5,10,20];
+  const dd=ns.map(n=>1-Math.pow(1-risk,n));const mx=Math.max(...dd,0.0001);
+  $('bars').innerHTML=ns.map((n,i)=>`<div><span>${esc(fill(l.strL,{n}))}</span><i style="width:${dd[i]/mx*100}%"></i><span>−${esc(num(dd[i]*100,1))} %</span></div>`).join('');
+  for(const id of['bal','ccy','risk','lev','fee'])store('ps_'+id,$(id).value);
+}
+function setLang(l){
+  lang=T[l]?l:'en';const t=L();document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>{const v=t[e.dataset.t];if(typeof v==='string')e.textContent=v});
+  $('langs').innerHTML=Object.keys(T).map(k=>`<a href="../${k}/position-size.html" hreflang="${k}" lang="${k}" aria-current="${k===lang}">${T[k].n}</a>`).join('');
+  $('cols').innerHTML=t.cols.map(([a,b])=>`<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('');
+  $('faq').innerHTML=t.faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  calc();
+}
+$('rp').innerHTML=[0.5,1,2,3].map(v=>`<button type="button" data-v="${v}">${v} %</button>`).join('');
+$('rp').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;$('risk').value=b.dataset.v;calc()});
+try{for(const id of['bal','ccy','risk','lev','fee']){const v=localStorage.getItem('ps_'+id);if(v!==null)$(id).value=v}}catch(e){}
+for(const id of['bal','ccy','risk','sym','entry','stop','tp','lev','fee'])$(id).addEventListener('input',calc);
+
+let l0=document.documentElement.dataset.lang;if(!T[l0])l0='en';
+setLang(l0);
+}
+</script>
+
+
+</body></html>

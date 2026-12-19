@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto futures profit and loss calculator</title>
+<meta name="claude:search" content="Free crypto futures and spot profit and loss calculator in six languages: English, Italian, German, Chinese, French and Spanish. Enter long or short, entry, exit, size, leverage, fees and funding; it shows net PnL, ROE on margin, break-even price and approximate liquidation, with a chart of profit against exit price. Dark plum trading-tool look. Also called PnL calculator or ROE calculator.">
+<meta name="description" content="Free crypto profit/loss calculator for futures and spot: net PnL after fees and funding, ROE on margin, break-even price and liquidation, long or short. English, Italiano, Deutsch, 中文, Français, Español.">
+<link rel="stylesheet" href="../assets/fonts.css">
+<!--HEADEXTRA-->
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--bg2:#24162b;--ink:#fff;--mute:#c7b8d3;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3d2b47;--gold:#ffd27a;--green:#7fe0b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 .4em}
+.w{max-width:1240px;margin:auto;padding:0 18px}
+a{color:var(--rose)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header .w{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-block:14px;border-bottom:1px solid var(--line)}
+.logo{font:600 19px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none}
+.logo b{color:var(--rose);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:4px 16px}
+.tools a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0;min-height:40px;display:inline-flex;align-items:center}
+.tools a[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px var(--rose)}
+.langs{display:flex;flex-wrap:wrap;gap:4px}
+.langs a{padding:8px 10px;min-height:40px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;display:inline-flex;align-items:center}
+.langs a[aria-current=true]{background:var(--rose);color:var(--bg)}
+</style>
+<header><div class="w">
+  <a class="logo" href="index.html">Stack<b>Calc</b></a>
+  <nav class="tools" id="tools"><a href="index.html" data-t="tDca">DCA calculator</a><a href="position-size.html" data-t="tPos">Position size</a><a href="pnl.html" aria-current="page" data-t="tPnl">Profit / loss</a></nav>
+  <nav class="langs" id="langs" aria-label="Language"></nav>
+</div></header>
+
+<style>
+.hero{padding-block:30px 8px}
+.hero h1{font-size:clamp(32px,5.2vw,52px);max-width:26ch}
+.hero h1 b{font-weight:600}
+.hero h1 .up{color:var(--green)}.hero h1 .dn{color:var(--rose)}
+.hero p{color:var(--mute);margin:0;max-width:70ch}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;padding-block:22px 30px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.form{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;align-content:start}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:600}
+input,select{width:100%;min-height:44px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;min-height:44px;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true][data-v=long]{background:var(--green);color:var(--bg)}
+.seg button[aria-pressed=true][data-v=short]{background:var(--rose);color:var(--bg)}
+.res{display:grid;gap:16px;align-content:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{border-left:3px solid var(--dusk);padding:4px 0 4px 12px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{font:600 clamp(20px,2.4vw,26px)/1.15 "Inter Tight",sans-serif}
+.kpi.up{border-color:var(--green)}.kpi.up b{color:var(--green)}
+.kpi.dn{border-color:var(--rose)}.kpi.dn b{color:var(--rose)}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+#chart{width:100%;height:clamp(240px,38vh,380px);display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.warn{border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:10px 12px;font-size:14px;display:none}
+.note{font-size:13px;color:var(--mute);margin:0}
+.ad{border:1px dashed var(--line);border-radius:8px;padding:16px;text-align:center;color:var(--mute);font-size:13px}
+</style>
+<main>
+<section class="w hero">
+  <h1 id="h1">…</h1>
+  <p data-t="sub">Enter your trade: direction, entry, exit, size and leverage. The calculator gives the net result after fees and funding, the return on your margin, the break-even price and the liquidation price.</p>
+</section>
+
+<section class="w main">
+  <form class="form" onsubmit="return false">
+    <div><label data-t="side">Direction</label><div class="seg" id="side"><button type="button" data-v="long">LONG</button><button type="button" data-v="short">SHORT</button></div></div>
+    <div class="two">
+      <div><label for="sym" data-t="sym">Coin (label only)</label><input id="sym" value="BTC" maxlength="12"></div>
+      <div><label for="ccy" data-t="ccy">Currency</label><select id="ccy"><option>USDT</option><option>USDC</option><option>USD</option><option>EUR</option></select></div>
+    </div>
+    <div class="two">
+      <div><label for="entry" data-t="entry">Entry price</label><input id="entry" type="number" min="0" step="any" inputmode="decimal" value="47500"></div>
+      <div><label for="exit" data-t="exit">Exit price</label><input id="exit" type="number" min="0" step="any" inputmode="decimal" value="52000"></div>
+    </div>
+    <div class="two">
+      <div><label for="mode" data-t="mode">Size in</label><select id="mode"><option value="q"></option><option value="v"></option><option value="m"></option></select></div>
+      <div><label for="size" data-t="size">Size</label><input id="size" type="number" min="0" step="any" inputmode="decimal" value="0.5"></div>
+    </div>
+    <div class="two">
+      <div><label for="lev" data-t="lev">Leverage (×)</label><input id="lev" type="number" min="1" max="200" step="1" value="5"></div>
+      <div><label for="fee" data-t="fee">Fee per side (%)</label><input id="fee" type="number" min="0" max="5" step="0.01" value="0.05"></div>
+    </div>
+    <div class="two">
+      <div><label for="fr" data-t="fr">Funding rate per 8 h (%)</label><input id="fr" type="number" min="-1" max="1" step="0.001" value="0.01"></div>
+      <div><label for="hrs" data-t="hrs">Hours held</label><input id="hrs" type="number" min="0" step="1" value="24"></div>
+    </div>
+  </form>
+
+  <div class="res" aria-live="polite">
+    <div class="kpis" id="kpis"></div>
+    <div class="warn" id="warn"></div>
+    <svg id="chart" role="img" aria-label="Profit and loss by exit price"></svg>
+    <div class="legend" id="legend"></div>
+    <p class="note" data-t="disc">Liquidation price is an approximation for an isolated position with 0.5% maintenance margin. Positive funding is paid by longs to shorts. Not financial advice.</p>
+    <div class="ad" data-t="ad">Advertisement</div>
+  </div>
+</section>
+</main>
+
+<style>
+.band{background:var(--bg2);border-block:1px solid var(--line);padding:40px 0}
+.band h2,.faq h2{font-size:clamp(28px,4vw,40px)}
+.formula{font:600 clamp(18px,2.6vw,24px) "Inter Tight",sans-serif;color:var(--rose);margin:0 0 18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.cols p{color:var(--mute);margin:0}
+.cols h3{font:600 19px "Inter Tight",sans-serif;margin:0 0 6px;color:var(--rose)}
+.faq{padding-block:40px 50px;max-width:900px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:600;font-size:17px;cursor:pointer}
+details p{color:var(--mute);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:14px}
+.fw{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}.legal{display:flex;gap:18px}.legal a{color:var(--mute)}
+</style>
+<section class="band"><div class="w">
+  <h2 data-t="howH">How profit and loss is calculated</h2>
+  <p class="formula" data-t="formula">PnL = quantity × (exit − entry) − fees − funding</p>
+  <div class="cols" id="cols"></div>
+</div></section>
+<section class="w faq">
+  <h2 data-t="faqH">Frequently asked questions</h2>
+  <div id="faq"></div>
+</section>
+<footer><div class="w fw"><span data-t="foot">© 2026 StackCalc — free educational tool. Not financial advice.</span><nav class="legal"><a href="__LEGAL__privacy.html">Privacy</a><a href="__LEGAL__cookie.html">Cookie</a><a href="__LEGAL__contact.html" data-t="contact">Contact</a></nav></div></footer>
+
+<script>
+{
+const T={
+en:{n:'English',loc:'en-US',contact:'Contact',tDca:'DCA calculator',tPos:'Position size',tPnl:'Profit / loss',
+ h1:'{side} {qty} {sym} from {e} to {x} at {lev}×: <b class="{c}">{pnl}</b> ({roe} on margin)',
+ sub:'Enter your trade: direction, entry, exit, size and leverage. The calculator gives the net result after fees and funding, the return on your margin, the break-even price and the liquidation price.',
+ side:'Direction',sym:'Coin (label only)',ccy:'Currency',entry:'Entry price',exit:'Exit price',mode:'Size in',size:'Size',modes:['Coins','Position value','Margin'],lev:'Leverage (×)',fee:'Fee per side (%)',fr:'Funding rate per 8 h (%)',hrs:'Hours held',
+ k:{net:'Net profit / loss',roe:'ROE on margin',gross:'Gross PnL',move:'Price change',fees:'Fees',fund:'Funding',margin:'Margin',val:'Position value',be:'Break-even exit',liq:'Liquidation (approx.)',qty:'Quantity'},
+ lg:{p:'Net PnL by exit price',e:'Entry',x:'Your exit',b:'Break-even',l:'Liquidation'},
+ w:{liq:'Your exit is beyond the liquidation price: the position would have been liquidated first and you would lose the whole margin.',bad:'Enter entry price, exit price and size.'},
+ disc:'Liquidation price is an approximation for an isolated position with 0.5% maintenance margin. Positive funding is paid by longs to shorts. Not financial advice.',ad:'Advertisement',
+ howH:'How profit and loss is calculated',formula:'PnL = quantity × (exit − entry) − fees − funding',
+ cols:[['ROE is measured on margin','With 5× leverage a 10% move is about 50% on the money you put up. Losses grow the same way.'],['Fees are paid on the full size','Exchanges charge fees on the position value, not on the margin, at entry and again at exit.'],['Funding adds up over time','On perpetual futures longs and shorts pay each other every 8 hours. Holding for weeks can cost more than the fees.']],
+ faqH:'Frequently asked questions',
+ faq:[['What is ROE?','Return on equity: net profit divided by the margin you used. It is the percentage most exchanges show next to an open position.'],['How do I calculate a short?','Choose SHORT. The profit is quantity × (entry − exit): you earn when the price falls.'],['What is the break-even price?','The exit price where the profit exactly pays the fees and funding. Below it (for a long) the trade loses money.'],['Does it work for spot?','Yes: set leverage to 1 and funding to 0.']],
+ foot:'© 2026 StackCalc — free educational tool. Not financial advice.'},
+it:{n:'Italiano',loc:'it-IT',contact:'Contatti',tDca:'Calcolatore DCA',tPos:'Dimensione posizione',tPnl:'Profitto / perdita',
+ h1:'{side} {qty} {sym} da {e} a {x} a {lev}×: <b class="{c}">{pnl}</b> ({roe} sul margine)',
+ sub:'Inserisci l\'operazione: direzione, entrata, uscita, dimensione e leva. Il calcolatore dà il risultato netto dopo commissioni e funding, il rendimento sul margine, il prezzo di pareggio e quello di liquidazione.',
+ side:'Direzione',sym:'Moneta (solo etichetta)',ccy:'Valuta',entry:'Prezzo di entrata',exit:'Prezzo di uscita',mode:'Dimensione in',size:'Dimensione',modes:['Monete','Valore posizione','Margine'],lev:'Leva (×)',fee:'Commissione per lato (%)',fr:'Funding ogni 8 h (%)',hrs:'Ore di mantenimento',
+ k:{net:'Profitto / perdita netto',roe:'ROE sul margine',gross:'PnL lordo',move:'Variazione di prezzo',fees:'Commissioni',fund:'Funding',margin:'Margine',val:'Valore posizione',be:'Uscita di pareggio',liq:'Liquidazione (circa)',qty:'Quantità'},
+ lg:{p:'PnL netto per prezzo di uscita',e:'Entrata',x:'La tua uscita',b:'Pareggio',l:'Liquidazione'},
+ w:{liq:'La tua uscita è oltre il prezzo di liquidazione: la posizione sarebbe stata liquidata prima e perderesti tutto il margine.',bad:'Inserisci prezzo di entrata, di uscita e dimensione.'},
+ disc:'Il prezzo di liquidazione è un\'approssimazione per una posizione isolata con margine di mantenimento dello 0,5%. Il funding positivo è pagato dai long agli short. Non è consulenza finanziaria.',ad:'Pubblicità',
+ howH:'Come si calcolano profitti e perdite',formula:'PnL = quantità × (uscita − entrata) − commissioni − funding',
+ cols:[['Il ROE si misura sul margine','Con leva 5× un movimento del 10% vale circa il 50% sui soldi che hai messo. Le perdite crescono allo stesso modo.'],['Le commissioni si pagano sull\'intera posizione','Gli exchange applicano le commissioni sul valore della posizione, non sul margine, all\'entrata e di nuovo all\'uscita.'],['Il funding si accumula nel tempo','Sui futures perpetui long e short si pagano a vicenda ogni 8 ore. Tenere per settimane può costare più delle commissioni.']],
+ faqH:'Domande frequenti',
+ faq:[['Cos\'è il ROE?','Return on equity: profitto netto diviso il margine usato. È la percentuale che quasi tutti gli exchange mostrano accanto a una posizione aperta.'],['Come si calcola uno short?','Scegli SHORT. Il profitto è quantità × (entrata − uscita): guadagni quando il prezzo scende.'],['Cos\'è il prezzo di pareggio?','Il prezzo di uscita al quale il guadagno paga esattamente commissioni e funding. Sotto di esso (per un long) l\'operazione perde.'],['Funziona per lo spot?','Sì: imposta la leva a 1 e il funding a 0.']],
+ foot:'© 2026 StackCalc — strumento educativo gratuito. Non è consulenza finanziaria.'},
+de:{n:'Deutsch',loc:'de-DE',contact:'Kontakt',tDca:'Sparplan-Rechner',tPos:'Positionsgröße',tPnl:'Gewinn / Verlust',
+ h1:'{side} {qty} {sym} von {e} bis {x} mit {lev}×: <b class="{c}">{pnl}</b> ({roe} auf die Margin)',
+ sub:'Gib deinen Trade ein: Richtung, Einstieg, Ausstieg, Größe und Hebel. Der Rechner zeigt das Nettoergebnis nach Gebühren und Funding, die Rendite auf die Margin, den Break-even- und den Liquidationspreis.',
+ side:'Richtung',sym:'Coin (nur Bezeichnung)',ccy:'Währung',entry:'Einstiegskurs',exit:'Ausstiegskurs',mode:'Größe in',size:'Größe',modes:['Coins','Positionswert','Margin'],lev:'Hebel (×)',fee:'Gebühr pro Seite (%)',fr:'Funding pro 8 h (%)',hrs:'Haltedauer (Stunden)',
+ k:{net:'Netto Gewinn / Verlust',roe:'ROE auf Margin',gross:'Brutto-PnL',move:'Kursänderung',fees:'Gebühren',fund:'Funding',margin:'Margin',val:'Positionswert',be:'Break-even-Ausstieg',liq:'Liquidation (ca.)',qty:'Menge'},
+ lg:{p:'Netto-PnL nach Ausstiegskurs',e:'Einstieg',x:'Dein Ausstieg',b:'Break-even',l:'Liquidation'},
+ w:{liq:'Dein Ausstieg liegt jenseits des Liquidationspreises: die Position wäre vorher liquidiert worden und die ganze Margin verloren.',bad:'Gib Einstieg, Ausstieg und Größe ein.'},
+ disc:'Der Liquidationspreis ist eine Näherung für eine isolierte Position mit 0,5 % Erhaltungsmargin. Positives Funding zahlen Longs an Shorts. Keine Anlageberatung.',ad:'Anzeige',
+ howH:'So wird Gewinn und Verlust berechnet',formula:'PnL = Menge × (Ausstieg − Einstieg) − Gebühren − Funding',
+ cols:[['ROE wird auf die Margin gemessen','Mit 5× Hebel ergibt eine Bewegung von 10 % etwa 50 % auf dein eingesetztes Geld. Verluste wachsen genauso.'],['Gebühren fallen auf die volle Größe an','Börsen berechnen Gebühren auf den Positionswert, nicht auf die Margin, beim Einstieg und beim Ausstieg.'],['Funding summiert sich','Bei Perpetual-Futures zahlen sich Longs und Shorts alle 8 Stunden gegenseitig. Wochenlanges Halten kann mehr kosten als die Gebühren.']],
+ faqH:'Häufige Fragen',
+ faq:[['Was ist ROE?','Return on Equity: Nettogewinn geteilt durch die eingesetzte Margin. Diese Prozentzahl zeigen die meisten Börsen neben einer offenen Position.'],['Wie berechne ich einen Short?','Wähle SHORT. Der Gewinn ist Menge × (Einstieg − Ausstieg): du verdienst, wenn der Kurs fällt.'],['Was ist der Break-even-Preis?','Der Ausstiegskurs, bei dem der Gewinn genau Gebühren und Funding deckt. Darunter (bei einem Long) verliert der Trade.'],['Funktioniert es für Spot?','Ja: Hebel auf 1 und Funding auf 0 setzen.']],
+ foot:'© 2026 StackCalc — kostenloses Lernwerkzeug. Keine Anlageberatung.'},
+zh:{n:'中文',loc:'zh-CN',contact:'联系',tDca:'定投计算器',tPos:'仓位计算器',tPnl:'盈亏计算器',
+ h1:'{lev}× {side} {qty} {sym}，从 {e} 到 {x}：<b class="{c}">{pnl}</b>（保证金收益率 {roe}）',
+ sub:'输入你的交易：方向、入场价、出场价、数量和杠杆。计算器给出扣除手续费和资金费后的净盈亏、保证金收益率、盈亏平衡价和强平价。',
+ side:'方向',sym:'币种（仅标签）',ccy:'货币',entry:'入场价',exit:'出场价',mode:'数量单位',size:'数量',modes:['币数','仓位价值','保证金'],lev:'杠杆 (×)',fee:'单边手续费 (%)',fr:'每 8 小时资金费率 (%)',hrs:'持仓小时数',
+ k:{net:'净盈亏',roe:'保证金收益率 (ROE)',gross:'毛盈亏',move:'价格变动',fees:'手续费',fund:'资金费',margin:'保证金',val:'仓位价值',be:'盈亏平衡价',liq:'强平价（约）',qty:'数量'},
+ lg:{p:'按出场价的净盈亏',e:'入场',x:'你的出场',b:'盈亏平衡',l:'强平'},
+ w:{liq:'你的出场价超过了强平价：仓位会先被强平，损失全部保证金。',bad:'请输入入场价、出场价和数量。'},
+ disc:'强平价为逐仓、维持保证金率 0.5% 的近似值。资金费率为正时由多头支付给空头。不构成投资建议。',ad:'广告',
+ howH:'盈亏如何计算',formula:'盈亏 = 数量 × (出场价 − 入场价) − 手续费 − 资金费',
+ cols:[['ROE 按保证金计算','5 倍杠杆下，价格变动 10% 约等于保证金的 50%。亏损也同样放大。'],['手续费按全仓位收取','交易所按仓位价值而非保证金收取手续费，开仓和平仓各收一次。'],['资金费会累积','永续合约中多空双方每 8 小时互相支付。持有数周的成本可能超过手续费。']],
+ faqH:'常见问题',
+ faq:[['什么是 ROE？','权益回报率：净盈亏除以所用保证金。大多数交易所在持仓旁显示的就是这个百分比。'],['如何计算做空？','选择 SHORT。盈利 = 数量 × (入场价 − 出场价)：价格下跌时赚钱。'],['什么是盈亏平衡价？','盈利恰好覆盖手续费和资金费的出场价。做多时低于该价格就会亏损。'],['适用于现货吗？','适用：杠杆设为 1，资金费率设为 0。']],
+ foot:'© 2026 StackCalc — 免费教育工具。不构成投资建议。'},
+fr:{n:'Français',loc:'fr-FR',contact:'Contact',tDca:'Calculateur DCA',tPos:'Taille de position',tPnl:'Gain / perte',
+ h1:'{side} {qty} {sym} de {e} à {x} à {lev}× : <b class="{c}">{pnl}</b> ({roe} sur la marge)',
+ sub:'Saisissez votre trade : sens, entrée, sortie, taille et levier. Le calculateur donne le résultat net après frais et funding, le rendement sur la marge, le prix d\'équilibre et le prix de liquidation.',
+ side:'Sens',sym:'Crypto (libellé)',ccy:'Devise',entry:'Prix d\'entrée',exit:'Prix de sortie',mode:'Taille en',size:'Taille',modes:['Jetons','Valeur de position','Marge'],lev:'Levier (×)',fee:'Frais par côté (%)',fr:'Funding par 8 h (%)',hrs:'Heures de détention',
+ k:{net:'Gain / perte net',roe:'ROE sur la marge',gross:'PnL brut',move:'Variation du prix',fees:'Frais',fund:'Funding',margin:'Marge',val:'Valeur de la position',be:'Sortie à l\'équilibre',liq:'Liquidation (env.)',qty:'Quantité'},
+ lg:{p:'PnL net selon le prix de sortie',e:'Entrée',x:'Votre sortie',b:'Équilibre',l:'Liquidation'},
+ w:{liq:'Votre sortie est au-delà du prix de liquidation : la position aurait été liquidée avant et toute la marge perdue.',bad:'Saisissez le prix d\'entrée, de sortie et la taille.'},
+ disc:'Le prix de liquidation est une approximation pour une position isolée avec 0,5 % de marge de maintenance. Le funding positif est payé par les longs aux shorts. Pas un conseil financier.',ad:'Publicité',
+ howH:'Comment se calculent gains et pertes',formula:'PnL = quantité × (sortie − entrée) − frais − funding',
+ cols:[['Le ROE se mesure sur la marge','Avec un levier de 5×, un mouvement de 10 % représente environ 50 % de votre mise. Les pertes grandissent de la même façon.'],['Les frais portent sur toute la position','Les plateformes facturent les frais sur la valeur de la position, pas sur la marge, à l\'entrée puis à la sortie.'],['Le funding s\'accumule','Sur les contrats perpétuels, longs et shorts se paient toutes les 8 heures. Garder des semaines peut coûter plus que les frais.']],
+ faqH:'Questions fréquentes',
+ faq:[['Qu\'est-ce que le ROE ?','Return on equity : gain net divisé par la marge utilisée. C\'est le pourcentage affiché par la plupart des plateformes à côté d\'une position ouverte.'],['Comment calculer un short ?','Choisissez SHORT. Le gain vaut quantité × (entrée − sortie) : vous gagnez quand le prix baisse.'],['Qu\'est-ce que le prix d\'équilibre ?','Le prix de sortie où le gain paie exactement frais et funding. En dessous (pour un long), le trade perd.'],['Cela marche-t-il en spot ?','Oui : levier à 1 et funding à 0.']],
+ foot:'© 2026 StackCalc — outil pédagogique gratuit. Pas un conseil financier.'},
+es:{n:'Español',loc:'es-ES',contact:'Contacto',tDca:'Calculadora DCA',tPos:'Tamaño de posición',tPnl:'Ganancia / pérdida',
+ h1:'{side} {qty} {sym} de {e} a {x} con {lev}×: <b class="{c}">{pnl}</b> ({roe} sobre el margen)',
+ sub:'Introduce tu operación: dirección, entrada, salida, tamaño y apalancamiento. La calculadora da el resultado neto tras comisiones y funding, la rentabilidad sobre el margen, el precio de equilibrio y el de liquidación.',
+ side:'Dirección',sym:'Moneda (solo etiqueta)',ccy:'Divisa',entry:'Precio de entrada',exit:'Precio de salida',mode:'Tamaño en',size:'Tamaño',modes:['Monedas','Valor de posición','Margen'],lev:'Apalancamiento (×)',fee:'Comisión por lado (%)',fr:'Funding cada 8 h (%)',hrs:'Horas abierta',
+ k:{net:'Ganancia / pérdida neta',roe:'ROE sobre margen',gross:'PnL bruto',move:'Cambio de precio',fees:'Comisiones',fund:'Funding',margin:'Margen',val:'Valor de la posición',be:'Salida de equilibrio',liq:'Liquidación (aprox.)',qty:'Cantidad'},
+ lg:{p:'PnL neto según precio de salida',e:'Entrada',x:'Tu salida',b:'Equilibrio',l:'Liquidación'},
+ w:{liq:'Tu salida está más allá del precio de liquidación: la posición se habría liquidado antes y perderías todo el margen.',bad:'Introduce precio de entrada, de salida y tamaño.'},
+ disc:'El precio de liquidación es una aproximación para una posición aislada con 0,5 % de margen de mantenimiento. El funding positivo lo pagan los largos a los cortos. No es asesoramiento financiero.',ad:'Publicidad',
+ howH:'Cómo se calculan ganancias y pérdidas',formula:'PnL = cantidad × (salida − entrada) − comisiones − funding',
+ cols:[['El ROE se mide sobre el margen','Con apalancamiento 5×, un movimiento del 10 % supone cerca del 50 % de tu dinero puesto. Las pérdidas crecen igual.'],['Las comisiones se pagan sobre toda la posición','Los exchanges cobran sobre el valor de la posición, no sobre el margen, al entrar y otra vez al salir.'],['El funding se acumula','En los perpetuos, largos y cortos se pagan entre sí cada 8 horas. Mantener semanas puede costar más que las comisiones.']],
+ faqH:'Preguntas frecuentes',
+ faq:[['¿Qué es el ROE?','Return on equity: ganancia neta dividida por el margen usado. Es el porcentaje que la mayoría de exchanges muestran junto a una posición abierta.'],['¿Cómo calculo un corto?','Elige SHORT. La ganancia es cantidad × (entrada − salida): ganas cuando el precio baja.'],['¿Qué es el precio de equilibrio?','El precio de salida en el que la ganancia paga justo comisiones y funding. Por debajo (en un largo) la operación pierde.'],['¿Sirve para spot?','Sí: pon el apalancamiento en 1 y el funding en 0.']],
+ foot:'© 2026 StackCalc — herramienta educativa gratuita. No es asesoramiento financiero.'}
+};
+const $=id=>document.getElementById(id);
+let lang='en',side='long',R=null;
+const L=()=>T[lang];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const num=(v,d=2)=>new Intl.NumberFormat(L().loc,{maximumFractionDigits:d}).format(v);
+const px=v=>num(v,v>=1000?2:v>=1?4:8);
+const qty=v=>num(v,v>=100?2:v>=1?4:6);
+const money=v=>num(v,2)+' '+$('ccy').value;
+const sgn=v=>(v>0?'+':v<0?'−':'')+num(Math.abs(v),2)+' '+$('ccy').value;
+const sp=v=>(v>0?'+':v<0?'−':'')+num(Math.abs(v),2)+' %';
+const MMR=0.005;
+function calc(){
+  const l=L(),g=id=>parseFloat($(id).value);
+  const e=g('entry'),x=g('exit'),sz=g('size'),lev=Math.max(1,g('lev')||1),f=(g('fee')||0)/100,fr=(g('fr')||0)/100,h=Math.max(0,g('hrs')||0),mode=$('mode').value;
+  const sym=($('sym').value||'').trim()||'—',warn=$('warn');warn.style.display='none';
+  $('side').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===side));
+  if(!(e>0)||!(x>0)||!(sz>0)){$('kpis').innerHTML='';$('chart').innerHTML='';$('h1').textContent=l.w.bad;R=null;return}
+  const q=mode==='q'?sz:mode==='v'?sz/e:sz*lev/e, val=q*e, margin=val/lev, d=side==='long'?1:-1;
+  const fund=d*val*fr*(h/8);
+  const pnlAt=p=>{const raw=d*q*(p-e)-f*(val+q*p)-fund;return Math.max(raw,-margin-f*val)};
+  const gross=d*q*(x-e), fees=f*(val+q*x);
+  const liq=d>0?e*(1-1/lev+MMR):e*(1+1/lev-MMR);
+  const liqd=lev>1&&(d>0?x<=liq:x>=liq);
+  const net=liqd?-margin-f*val:gross-fees-fund, roe=net/margin*100;
+  const be=d>0?(e*(1+f)+fund/q)/(1-f):(e*(1-f)-fund/q)/(1+f);
+  $('h1').innerHTML=fill(l.h1,{side:d>0?'Long':'Short',qty:esc(qty(q)),sym:esc(sym),e:esc(px(e)),x:esc(px(x)),lev:esc(num(lev,0)),c:net>=0?'up':'dn',pnl:esc(sgn(net)),roe:esc(sp(roe))});
+  const cls=net>=0?'up':'dn';
+  const k=[[l.k.net,sgn(net),'',cls],[l.k.roe,sp(roe),'',cls],[l.k.gross,sgn(liqd?-margin:gross)],[l.k.move,sp((x/e-1)*100)],[l.k.fees,money(fees)],[l.k.fund,sgn(-fund),num(h,0)+' h'],[l.k.margin,money(margin)],[l.k.val,money(val),qty(q)+' '+sym],[l.k.be,px(be)],[l.k.liq,lev>1?px(liq):'—']];
+  $('kpis').innerHTML=k.map(([a,b,c,h])=>`<div class="kpi ${h||''}"><span>${esc(a)}</span><b>${esc(b)}</b>${c?`<small>${esc(c)}</small>`:''}</div>`).join('');
+  if(liqd){warn.textContent=l.w.liq;warn.style.display='block'}
+  R={e,x,be,liq:lev>1?liq:null,pnlAt,margin};
+  $('legend').innerHTML=[['var(--rose)',l.lg.p],['var(--ink)',l.lg.e],['var(--green)',l.lg.x],['var(--dusk)',l.lg.b],['var(--gold)',l.lg.l]].filter((_,i)=>i<4||R.liq).map(([c,t])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');
+  draw();
+}
+const svg=$('chart');
+function draw(){
+  if(!R){svg.innerHTML='';return}
+  const W=svg.clientWidth,H=svg.clientHeight,pd={l:8,r:96,t:12,b:26};if(W<10)return;
+  const span=Math.max(Math.abs(R.x-R.e)*1.6,R.e*0.06,R.liq?Math.abs(R.liq-R.e)*1.15:0);
+  const lo=Math.max(R.e-span,0),hi=R.e+span,N=160,pts=[];
+  for(let i=0;i<=N;i++){const p=lo+(hi-lo)*i/N;pts.push([p,R.pnlAt(p)])}
+  const ys=pts.map(p=>p[1]),ymin=Math.min(...ys,0),ymax=Math.max(...ys,0),yr=(ymax-ymin)||1;
+  const X=p=>pd.l+(p-lo)/(hi-lo)*(W-pd.l-pd.r),Y=v=>pd.t+(ymax-v)/yr*(H-pd.t-pd.b);
+  let g='';
+  for(let i=0;i<=4;i++){const v=ymin+yr*i/4;g+=`<line x1="${pd.l}" x2="${W-pd.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3d2b47"/><text x="${W-pd.r+6}" y="${Y(v)+4}" fill="#c7b8d3" font-size="12">${esc((v>0?"+":v<0?"−":"")+new Intl.NumberFormat(L().loc,{notation:"compact",maximumFractionDigits:1}).format(Math.abs(v)))}</text>`}
+  g+=`<line x1="${pd.l}" x2="${W-pd.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c7b8d3" opacity=".6"/>`;
+  for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4;g+=`<text x="${X(p)}" y="${H-6}" fill="#c7b8d3" font-size="12" text-anchor="${i==0?'start':i==4?'end':'middle'}">${esc(px(p))}</text>`}
+  const up=pts.filter(p=>p[1]>=0),line='M'+pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L');
+  const vl=(p,c,dash)=>p>=lo&&p<=hi?`<line x1="${X(p)}" x2="${X(p)}" y1="${pd.t}" y2="${H-pd.b}" stroke="${c}" stroke-width="1.5" ${dash?'stroke-dasharray="4 3"':''}/>`:'';
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=g+vl(R.e,'#fff')+vl(R.be,'#8f7aa8',1)+(R.liq?vl(R.liq,'#ffd27a',1):'')+vl(R.x,'#7fe0b0')+`<path d="${line}" fill="none" stroke="#ff8fa3" stroke-width="2.4"/><circle cx="${X(R.x)}" cy="${Y(R.pnlAt(R.x))}" r="5" fill="#7fe0b0"/>`;
+}
+new ResizeObserver(draw).observe(svg);
+function setLang(l){
+  lang=T[l]?l:'en';const t=L();document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>{const v=t[e.dataset.t];if(typeof v==='string')e.textContent=v});
+  $('mode').querySelectorAll('option').forEach((o,i)=>o.textContent=t.modes[i]);
+  $('langs').innerHTML=Object.keys(T).map(k=>`<a href="../${k}/pnl.html" hreflang="${k}" lang="${k}" aria-current="${k===lang}">${T[k].n}</a>`).join('');
+  $('cols').innerHTML=t.cols.map(([a,b])=>`<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('');
+  $('faq').innerHTML=t.faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  calc();
+}
+$('side').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;side=b.dataset.v;calc()});
+for(const id of['sym','ccy','entry','exit','mode','size','lev','fee','fr','hrs'])$(id).addEventListener('input',calc);
+
+let l0=document.documentElement.dataset.lang;if(!T[l0])l0='en';
+setLang(l0);
+}
+</script>
+</body>
+</html>
